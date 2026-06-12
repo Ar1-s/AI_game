@@ -1,0 +1,3492 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>七日重生 - 雾隐镇</title>
+<style>
+:root {
+  --bg-dark: #0a0a0f;
+  --bg-panel: #12121a;
+  --bg-card: #1a1a28;
+  --text-primary: #d4c8b8;
+  --text-secondary: #8a8078;
+  --text-dim: #5a5048;
+  --accent: #c8a050;
+  --accent-glow: #e8c060;
+  --danger: #c04040;
+  --blue: #5080c0;
+  --green: #50a068;
+  --border: #2a2a38;
+  --loop-color: #c878e0;
+  --font-title: 'Georgia', 'Noto Serif SC', serif;
+  --font-body: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg-dark);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  width: 100vw; height: 100vh;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ========== 粒子背景 ========== */
+#particles {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 0;
+}
+
+/* ========== 标题画面 ========== */
+#title-screen {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at center, #1a1a2e 0%, #0a0a0f 70%);
+  transition: opacity 1.5s ease;
+}
+
+#title-screen.hidden { opacity: 0; pointer-events: none; }
+
+.title-main {
+  font-family: var(--font-title);
+  font-size: 72px;
+  color: var(--text-primary);
+  letter-spacing: 12px;
+  text-shadow: 0 0 60px rgba(200,160,80,0.3), 0 0 120px rgba(200,160,80,0.1);
+  animation: titlePulse 4s ease-in-out infinite;
+}
+
+@keyframes titlePulse {
+  0%, 100% { text-shadow: 0 0 60px rgba(200,160,80,0.3), 0 0 120px rgba(200,160,80,0.1); }
+  50% { text-shadow: 0 0 80px rgba(200,160,80,0.5), 0 0 160px rgba(200,160,80,0.2); }
+}
+
+.title-sub {
+  font-family: var(--font-body);
+  font-size: 18px;
+  color: var(--text-secondary);
+  letter-spacing: 8px;
+  margin-top: 16px;
+  margin-bottom: 48px;
+}
+
+.title-btn {
+  padding: 14px 48px;
+  font-size: 18px;
+  font-family: var(--font-body);
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid var(--accent);
+  cursor: pointer;
+  letter-spacing: 4px;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.title-btn:hover {
+  background: rgba(200,160,80,0.1);
+  box-shadow: 0 0 30px rgba(200,160,80,0.2);
+}
+
+.title-btn::after {
+  content: '';
+  position: absolute; bottom: -2px; left: 0; width: 0; height: 1px;
+  background: var(--accent-glow);
+  transition: width 0.5s ease;
+}
+
+.title-btn:hover::after { width: 100%; }
+
+.title-line {
+  width: 120px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  margin: 32px 0;
+}
+
+/* ========== 游戏主界面 ========== */
+#game-screen {
+  position: fixed; inset: 0; z-index: 10;
+  display: none;
+  grid-template-rows: 52px 1fr;
+  grid-template-columns: 1fr 320px;
+  grid-template-areas:
+    "header header"
+    "main   sidebar";
+}
+
+#game-screen.active { display: grid; }
+
+/* ===== 顶栏 ===== */
+#top-bar {
+  grid-area: header;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 24px;
+  gap: 24px;
+  font-size: 13px;
+}
+
+.top-item { display: flex; align-items: center; gap: 8px; }
+.top-label { color: var(--text-dim); font-size: 10px; text-transform: uppercase; letter-spacing: 2px; }
+.top-value { color: var(--text-primary); font-family: var(--font-mono); font-size: 14px; }
+
+.loop-indicator {
+  color: var(--loop-color) !important;
+  animation: loopGlow 2s ease-in-out infinite;
+}
+
+@keyframes loopGlow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.top-sep {
+  width: 1px; height: 20px;
+  background: var(--border);
+  align-self: center;
+}
+
+#time-bar {
+  flex: 1; display: flex; align-items: center; gap: 4px;
+}
+
+#time-progress {
+  width: 200px; height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+#time-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #5080c0, #c878e0, #c04040);
+  transition: width 0.6s ease;
+  border-radius: 2px;
+}
+
+/* ===== 主区域 ===== */
+#main-area {
+  grid-area: main;
+  display: flex; flex-direction: column;
+  padding: 24px 24px 24px 32px;
+  overflow-y: auto;
+  position: relative;
+}
+
+.location-header {
+  display: flex; align-items: baseline; gap: 12px;
+  margin-bottom: 16px;
+}
+
+.location-icon { font-size: 28px; }
+.location-name { font-family: var(--font-title); font-size: 26px; color: var(--text-primary); }
+.location-desc { color: var(--text-secondary); font-size: 14px; margin-bottom: 20px; line-height: 1.6; }
+
+/* ===== NPC 卡片 ===== */
+.npc-list {
+  display: flex; flex-wrap: wrap; gap: 12px;
+  margin-bottom: 20px;
+}
+
+.npc-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 16px 20px;
+  min-width: 180px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.npc-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 20px rgba(200,160,80,0.1);
+}
+
+.npc-card.talked { border-color: #3a3a48; opacity: 0.7; }
+
+.npc-avatar { font-size: 36px; margin-bottom: 8px; }
+.npc-name { font-size: 15px; color: var(--text-primary); margin-bottom: 4px; }
+.npc-role { font-size: 11px; color: var(--text-dim); }
+.npc-clue-badge {
+  position: absolute; top: 8px; right: 8px;
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(200,160,80,0.5);
+  display: none;
+}
+.npc-clue-badge.show { display: block; }
+
+/* ===== 行动按钮 ===== */
+.action-bar {
+  display: flex; gap: 12px; margin-top: auto;
+  padding-top: 16px; flex-wrap: wrap;
+}
+
+.action-btn {
+  padding: 10px 24px;
+  font-size: 13px; font-family: var(--font-body);
+  color: var(--text-secondary);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  letter-spacing: 1px;
+  transition: all 0.25s ease;
+}
+
+.action-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--accent);
+}
+
+.action-btn.primary {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.action-btn.primary:hover {
+  background: rgba(200,160,80,0.1);
+  box-shadow: 0 0 15px rgba(200,160,80,0.15);
+}
+
+/* ===== 侧边栏 ===== */
+#sidebar {
+  grid-area: sidebar;
+  background: var(--bg-panel);
+  border-left: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  overflow-y: auto;
+}
+
+.sidebar-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-title);
+  font-size: 15px;
+  color: var(--text-primary);
+  letter-spacing: 2px;
+  display: flex; justify-content: space-between;
+  align-items: center;
+}
+
+.sidebar-header span { font-size: 11px; color: var(--text-dim); font-family: var(--font-body); }
+
+.knowledge-item {
+  padding: 10px 20px;
+  border-bottom: 1px solid rgba(42,42,56,0.5);
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  transition: all 0.3s ease;
+}
+
+.knowledge-item.new {
+  color: var(--accent);
+  animation: knowledgeReveal 0.6s ease;
+}
+
+@keyframes knowledgeReveal {
+  from { background: rgba(200,160,80,0.1); }
+  to { background: transparent; }
+}
+
+.knowledge-empty {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+/* ===== 对话窗口 ===== */
+#dialogue-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,0.85);
+  display: none;
+  justify-content: center; align-items: flex-end;
+}
+
+#dialogue-overlay.active { display: flex; }
+
+#dialogue-box {
+  width: 90%; max-width: 700px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  padding: 28px 32px 24px;
+  position: relative;
+  animation: slideUp 0.4s ease;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.dialogue-npc {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 16px;
+}
+
+.dialogue-npc-avatar { font-size: 32px; }
+.dialogue-npc-name { font-size: 16px; color: var(--accent); }
+.dialogue-npc-mood { font-size: 11px; color: var(--text-dim); margin-left: 8px; }
+
+.dialogue-text {
+  font-size: 16px; color: var(--text-primary);
+  line-height: 1.8; min-height: 50px;
+  letter-spacing: 0.5px;
+}
+
+.dialogue-text .cursor::after {
+  content: '|'; animation: blink 1s step-end infinite;
+}
+
+@keyframes blink { 50% { opacity: 0; } }
+
+#dialogue-choices {
+  display: flex; flex-direction: column; gap: 8px;
+  margin-top: 16px;
+}
+
+.dialogue-choice {
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s ease;
+}
+
+.dialogue-choice:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.dialogue-choice.locked {
+  opacity: 0.4; cursor: not-allowed;
+  color: var(--text-dim);
+}
+
+.dialogue-hint {
+  text-align: center; color: var(--text-dim);
+  font-size: 11px; margin-top: 12px;
+  letter-spacing: 1px;
+}
+
+/* ===== 自定义输入框 ===== */
+#dialogue-input-bar {
+  display: flex; gap: 8px;
+  margin-top: 14px; padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+#dialogue-input-bar.hidden { display: none; }
+
+#dialogue-text-input {
+  flex: 1;
+  padding: 10px 14px;
+  font-size: 13px; font-family: var(--font-body);
+  background: var(--bg-dark);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  outline: none;
+  border-radius: 2px;
+  transition: border-color 0.2s;
+}
+
+#dialogue-text-input:focus {
+  border-color: var(--accent);
+}
+
+#dialogue-text-input::placeholder {
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+#dialogue-send-btn {
+  padding: 10px 20px;
+  font-size: 13px; font-family: var(--font-body);
+  color: var(--accent);
+  background: rgba(200,160,80,0.08);
+  border: 1px solid var(--accent);
+  cursor: pointer;
+  letter-spacing: 1px;
+  border-radius: 2px;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+#dialogue-send-btn:hover {
+  background: rgba(200,160,80,0.18);
+  box-shadow: 0 0 12px rgba(200,160,80,0.1);
+}
+
+#dialogue-send-btn:disabled {
+  opacity: 0.4; cursor: not-allowed;
+}
+
+.dialogue-exit-btn {
+  background: transparent !important;
+  border-color: var(--border) !important;
+  color: var(--text-dim) !important;
+  font-size: 12px !important;
+}
+
+.dialogue-exit-btn:hover {
+  color: var(--text-secondary) !important;
+  border-color: #3a3a48 !important;
+}
+
+/* ===== 循环重置动画 ===== */
+#loop-reset {
+  position: fixed; inset: 0; z-index: 300;
+  background: #000;
+  display: none;
+  justify-content: center; align-items: center;
+  flex-direction: column;
+}
+
+#loop-reset.active { display: flex; }
+
+.reset-text {
+  font-family: var(--font-title);
+  font-size: 48px;
+  color: var(--loop-color);
+  letter-spacing: 8px;
+  animation: resetPulse 1.5s ease-in-out;
+}
+
+@keyframes resetPulse {
+  0% { opacity: 0; transform: scale(1.5); }
+  30% { opacity: 1; transform: scale(1); }
+  70% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.8); }
+}
+
+.reset-sub {
+  color: var(--text-dim);
+  font-size: 14px;
+  margin-top: 16px;
+  letter-spacing: 4px;
+}
+
+/* ===== 通知提示 ===== */
+#notification {
+  position: fixed; top: 60px; left: 50%;
+  transform: translateX(-50%); z-index: 250;
+  padding: 10px 24px;
+  background: var(--bg-panel);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-size: 13px;
+  letter-spacing: 1px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+#notification.show { opacity: 1; }
+
+/* ===== 地点导航 ===== */
+#location-nav {
+  display: flex; gap: 8px; margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.location-pill {
+  padding: 6px 14px;
+  font-size: 12px;
+  color: var(--text-dim);
+  background: var(--bg-card);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border-radius: 2px;
+}
+
+.location-pill:hover {
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+
+.location-pill.active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(200,160,80,0.08);
+}
+
+/* ===== 滚动条 ===== */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg-dark); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: #3a3a48; }
+
+/* ===== AI 状态指示 ===== */
+#ai-status-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--text-dim);
+  display: inline-block; margin-right: 4px;
+  transition: background 0.3s ease;
+}
+#ai-status-dot.online { background: #50a068; box-shadow: 0 0 8px rgba(80,160,104,0.5); }
+#ai-status-dot.loading { background: #c878e0; animation: pulseDot 1s ease-in-out infinite; }
+#ai-status-dot.error { background: #c04040; box-shadow: 0 0 8px rgba(192,64,64,0.5); }
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+#ai-mode-btn {
+  padding: 3px 10px; font-size: 10px;
+  background: var(--bg-card); color: var(--accent);
+  border: 1px solid var(--accent);
+  cursor: pointer; letter-spacing: 1px;
+  transition: all 0.2s ease;
+  font-family: var(--font-body);
+}
+#ai-mode-btn:hover { background: rgba(200,160,80,0.15); }
+#ai-mode-btn.ai-active { background: rgba(80,160,104,0.15); border-color: #50a068; color: #50a068; }
+
+/* ===== API 设置面板 ===== */
+#api-settings-overlay {
+  position: fixed; inset: 0; z-index: 400;
+  background: rgba(0,0,0,0.75);
+  display: none; justify-content: center; align-items: center;
+}
+#api-settings-overlay.active { display: flex; }
+
+#api-settings-panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  padding: 32px; width: 90%; max-width: 480px;
+  animation: slideUp 0.4s ease;
+}
+
+.api-settings-title {
+  font-family: var(--font-title); font-size: 18px;
+  color: var(--accent); margin-bottom: 24px;
+  letter-spacing: 2px;
+}
+
+.api-field { margin-bottom: 16px; }
+.api-field label {
+  display: block; font-size: 11px; color: var(--text-dim);
+  letter-spacing: 1px; margin-bottom: 6px;
+}
+.api-field input, .api-field select {
+  width: 100%; padding: 10px 12px;
+  font-size: 13px; font-family: var(--font-mono);
+  background: var(--bg-dark); color: var(--text-primary);
+  border: 1px solid var(--border);
+  outline: none; transition: border-color 0.2s;
+}
+.api-field input:focus, .api-field select:focus {
+  border-color: var(--accent);
+}
+
+.api-actions {
+  display: flex; gap: 12px; margin-top: 24px;
+  justify-content: flex-end;
+}
+
+.api-save-btn {
+  padding: 10px 24px; font-size: 13px;
+  background: rgba(200,160,80,0.1); color: var(--accent);
+  border: 1px solid var(--accent); cursor: pointer;
+  letter-spacing: 1px; transition: all 0.2s;
+  font-family: var(--font-body);
+}
+.api-save-btn:hover { background: rgba(200,160,80,0.2); }
+
+.api-cancel-btn {
+  padding: 10px 24px; font-size: 13px;
+  background: transparent; color: var(--text-dim);
+  border: 1px solid var(--border); cursor: pointer;
+  letter-spacing: 1px; transition: all 0.2s;
+  font-family: var(--font-body);
+}
+.api-cancel-btn:hover { color: var(--text-primary); }
+
+.api-test-btn {
+  padding: 10px 20px; font-size: 12px;
+  background: transparent; color: var(--blue);
+  border: 1px solid var(--blue); cursor: pointer;
+  letter-spacing: 1px; transition: all 0.2s;
+  font-family: var(--font-body);
+  margin-right: auto;
+}
+.api-test-btn:hover { background: rgba(80,128,192,0.1); }
+
+.api-test-result {
+  margin-top: 8px; font-size: 12px; padding: 8px;
+  border-radius: 2px;
+}
+.api-test-result.success { color: #50a068; background: rgba(80,160,104,0.08); }
+.api-test-result.error { color: #c04040; background: rgba(192,64,64,0.08); }
+
+#api-settings-toggle {
+  font-size: 10px; color: var(--text-dim);
+  cursor: pointer; letter-spacing: 1px;
+  background: none; border: none;
+  font-family: var(--font-body);
+}
+#api-settings-toggle:hover { color: var(--accent); }
+
+/* ===== AI 思考动画 ===== */
+#ai-thinking {
+  display: flex; align-items: center; gap: 8px;
+  color: var(--text-dim); font-size: 12px;
+  padding: 8px 0;
+}
+#ai-thinking.active { color: var(--loop-color); }
+#ai-thinking .dot { animation: thinkPulse 1.4s ease-in-out infinite; }
+#ai-thinking .dot:nth-child(2) { animation-delay: 0.2s; }
+#ai-thinking .dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes thinkPulse {
+  0%, 80%, 100% { opacity: 0; }
+  40% { opacity: 1; }
+}
+
+/* ===== 序章演出 ===== */
+#prologue-overlay {
+  position: fixed; inset: 0; z-index: 350;
+  background: #000;
+  display: none; flex-direction: column;
+  justify-content: center; align-items: center;
+}
+#prologue-overlay.active { display: flex; }
+
+.prologue-text {
+  font-size: 16px; color: var(--text-primary);
+  max-width: 600px; text-align: center;
+  line-height: 2; letter-spacing: 1px;
+  opacity: 0; transition: opacity 1.5s ease;
+  padding: 0 32px;
+}
+
+.prologue-text.visible { opacity: 1; }
+
+.prologue-continue {
+  color: var(--text-dim); font-size: 13px;
+  margin-top: 40px; letter-spacing: 2px;
+  cursor: pointer;
+  opacity: 0; transition: opacity 1s ease;
+  animation: none;
+}
+.prologue-continue.visible { opacity: 0.7; animation: hintPulse 2s ease-in-out infinite; }
+@keyframes hintPulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.9; }
+}
+
+/* ===== 决策面板 ===== */
+#decision-overlay {
+  position: fixed; inset: 0; z-index: 380;
+  background: rgba(0,0,0,0.9);
+  display: none; justify-content: center; align-items: center;
+}
+#decision-overlay.active { display: flex; }
+
+#decision-panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--accent);
+  padding: 36px; width: 90%; max-width: 560px;
+  animation: slideUp 0.5s ease;
+  box-shadow: 0 0 60px rgba(200,160,80,0.1);
+}
+
+.decision-title {
+  font-family: var(--font-title); font-size: 20px;
+  color: var(--accent); letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+
+.decision-subtitle {
+  font-size: 12px; color: var(--text-dim);
+  letter-spacing: 1px; margin-bottom: 20px;
+}
+
+.decision-desc {
+  font-size: 14px; color: var(--text-secondary);
+  line-height: 1.8; margin-bottom: 24px;
+  padding: 16px; background: var(--bg-dark);
+  border-left: 2px solid var(--accent);
+}
+
+.decision-choices {
+  display: flex; flex-direction: column; gap: 10px;
+}
+
+.decision-choice-btn {
+  padding: 14px 20px; font-size: 14px; text-align: left;
+  background: var(--bg-card); color: var(--text-primary);
+  border: 1px solid var(--border); cursor: pointer;
+  transition: all 0.25s; letter-spacing: 0.5px;
+  font-family: var(--font-body);
+}
+
+.decision-choice-btn:hover {
+  border-color: var(--accent);
+  background: rgba(200,160,80,0.08);
+}
+
+.decision-choice-btn.correct:hover { border-color: #50a068; }
+.decision-choice-btn.wrong:hover { border-color: #c04040; }
+
+.decision-note {
+  font-size: 11px; color: var(--text-dim);
+  text-align: center; margin-top: 16px;
+  letter-spacing: 1px;
+}
+
+/* ===== Bad Ending 面板 ===== */
+#be-overlay {
+  position: fixed; inset: 0; z-index: 390;
+  background: #000;
+  display: none; flex-direction: column;
+  justify-content: center; align-items: center;
+}
+#be-overlay.active { display: flex; }
+
+.be-title {
+  font-family: var(--font-title); font-size: 36px;
+  color: var(--danger); letter-spacing: 6px;
+  margin-bottom: 16px;
+  text-shadow: 0 0 40px rgba(192,64,64,0.4);
+}
+
+.be-name {
+  font-size: 18px; color: var(--text-primary);
+  margin-bottom: 8px; letter-spacing: 2px;
+}
+
+.be-desc {
+  font-size: 14px; color: var(--text-secondary);
+  max-width: 500px; text-align: center;
+  line-height: 1.8; margin-bottom: 40px;
+  padding: 0 24px;
+}
+
+.be-actions {
+  display: flex; gap: 16px;
+}
+
+.be-btn {
+  padding: 12px 28px; font-size: 13px;
+  background: transparent; letter-spacing: 1px;
+  cursor: pointer; transition: all 0.25s;
+  font-family: var(--font-body);
+}
+
+.be-btn.primary {
+  color: var(--accent); border: 1px solid var(--accent);
+}
+.be-btn.primary:hover {
+  background: rgba(200,160,80,0.12);
+  box-shadow: 0 0 20px rgba(200,160,80,0.15);
+}
+
+.be-btn.secondary {
+  color: var(--text-dim); border: 1px solid var(--border);
+}
+.be-btn.secondary:hover { color: var(--text-primary); }
+
+/* ===== 阶段标识 ===== */
+#phase-indicator {
+  font-size: 9px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--accent); opacity: 0.7;
+}
+
+/* ===== 主线任务面板 ===== */
+#quest-title {
+  font-size: 12px; color: var(--accent);
+  margin-bottom: 4px;
+}
+
+#quest-subtask {
+  font-size: 10px; color: var(--text-dim);
+}
+
+/* ===== 响应式 ===== */
+@media (max-width: 768px) {
+  #game-screen {
+    grid-template-columns: 1fr;
+    grid-template-rows: 52px 1fr auto;
+    grid-template-areas: "header" "main" "sidebar";
+  }
+  #sidebar { max-height: 200px; border-left: none; border-top: 1px solid var(--border); }
+  .title-main { font-size: 40px; }
+  .title-sub { font-size: 14px; }
+}
+</style>
+</head>
+<body>
+
+<!-- 粒子背景 -->
+<canvas id="particles"></canvas>
+
+<!-- 标题画面 -->
+<div id="title-screen">
+  <div class="title-main">七日重生</div>
+  <div class="title-sub">M I S T - H I D D E N  T O W N</div>
+  <div class="title-line"></div>
+  <button class="title-btn" id="start-btn">进 入 雾 隐 镇</button>
+</div>
+
+<!-- 游戏主界面 -->
+<div id="game-screen">
+  <!-- 顶栏 -->
+  <div id="top-bar">
+    <div class="top-item">
+      <span class="top-label">循环</span>
+      <span class="top-value loop-indicator" id="loop-count">第48次</span>
+    </div>
+    <div class="top-sep"></div>
+    <div class="top-item">
+      <span class="top-label">日期</span>
+      <span class="top-value" id="current-day">周一</span>
+    </div>
+    <div class="top-sep"></div>
+    <div class="top-item">
+      <span class="top-label">时间</span>
+      <span class="top-value" id="current-time">清晨</span>
+    </div>
+    <div class="top-sep"></div>
+    <div id="time-bar">
+      <span class="top-label" style="margin-right:8px;">进度</span>
+      <div id="time-progress"><div id="time-progress-fill" style="width:0%"></div></div>
+    </div>
+    <div class="top-sep" style="margin-left:auto;"></div>
+    <div class="top-item" id="phase-top-item" style="display:none;">
+      <span id="phase-indicator">序章</span>
+    </div>
+    <div class="top-sep"></div>
+    <div class="top-item" id="quest-top-item" style="display:none;">
+      <span class="top-label" style="font-size:10px;">🎯 主线</span>
+      <span class="top-value" id="quest-top-title" style="font-size:11px;">找到程远舟</span>
+    </div>
+    <div class="top-sep"></div>
+    <div class="top-item">
+      <span class="top-label">真相</span>
+      <span class="top-value" id="truth-progress" style="color:#50a068;">0%</span>
+    </div>
+    <div class="top-sep"></div>
+    <div class="top-item">
+      <span id="ai-status-dot" title="AI状态"></span>
+      <button id="ai-mode-btn" title="切换AI/预设模式">预设</button>
+    </div>
+    <div class="top-item">
+      <button id="api-settings-toggle" title="API设置">⚙️</button>
+    </div>
+  </div>
+
+  <!-- 主区域 -->
+  <div id="main-area">
+    <div id="location-nav"></div>
+    <div class="location-header">
+      <span class="location-icon" id="loc-icon">🏠</span>
+      <span class="location-name" id="loc-name">云栖居</span>
+    </div>
+    <div class="location-desc" id="loc-desc"></div>
+    <div class="npc-list" id="npc-list"></div>
+    <div class="action-bar" id="action-bar"></div>
+  </div>
+
+  <!-- 侧边栏 -->
+  <div id="sidebar">
+    <div class="sidebar-header">
+      📓 调查笔记
+      <span id="clue-count">0 条线索</span>
+    </div>
+    <div id="knowledge-list"></div>
+  </div>
+</div>
+
+<!-- 对话覆盖层 -->
+<div id="dialogue-overlay">
+  <div id="dialogue-box">
+    <div class="dialogue-npc">
+      <span class="dialogue-npc-avatar" id="dlg-avatar"></span>
+      <span class="dialogue-npc-name" id="dlg-name"></span>
+      <span class="dialogue-npc-mood" id="dlg-mood"></span>
+    </div>
+    <div class="dialogue-text" id="dlg-text"></div>
+    <div id="dialogue-choices"></div>
+    <div id="dialogue-input-bar" class="hidden">
+      <input type="text" id="dialogue-text-input" placeholder="输入你想说的话..." maxlength="200">
+      <button id="dialogue-send-btn" onclick="sendCustomMessage()">发送</button>
+    </div>
+    <div class="dialogue-hint">点击继续 ｜ ESC 关闭 ｜ 底部输入框自由对话</div>
+  </div>
+</div>
+
+<!-- 循环重置动画 -->
+<div id="loop-reset">
+  <div class="reset-text">时空回溯</div>
+  <div class="reset-sub">第 <span id="reset-num"></span> 次循环开始</div>
+</div>
+
+<!-- 通知 -->
+<div id="notification"></div>
+
+<!-- API 设置面板 -->
+<div id="api-settings-overlay">
+  <div id="api-settings-panel">
+    <div class="api-settings-title">⚙️ DeepSeek API 配置</div>
+    <div class="api-field">
+      <label>API 密钥 (sk-...)</label>
+      <input type="password" id="api-key-input" placeholder="sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+    </div>
+    <div class="api-field">
+      <label>API 端点</label>
+      <input type="text" id="api-endpoint-input" value="https://api.deepseek.com/v1/chat/completions" placeholder="https://api.deepseek.com/v1/chat/completions">
+    </div>
+    <div class="api-field">
+      <label>模型名称</label>
+      <select id="api-model-input">
+        <option value="deepseek-chat">deepseek-chat (推荐)</option>
+        <option value="deepseek-reasoner">deepseek-reasoner</option>
+      </select>
+    </div>
+    <div class="api-field">
+      <label>温度 (0-2，越高越随机)</label>
+      <input type="number" id="api-temp-input" value="0.85" min="0" max="2" step="0.05">
+    </div>
+    <div id="api-test-msg"></div>
+    <div class="api-actions">
+      <button class="api-test-btn" id="api-test-btn">🔌 测试连接</button>
+      <button class="api-cancel-btn" id="api-cancel-btn">取消</button>
+      <button class="api-save-btn" id="api-save-btn">保存配置</button>
+    </div>
+  </div>
+</div>
+
+<!-- 序章演出 -->
+<div id="prologue-overlay">
+  <div class="prologue-text" id="prologue-text"></div>
+  <div class="prologue-continue" id="prologue-continue">点击继续...</div>
+</div>
+
+<!-- 决策面板 -->
+<div id="decision-overlay">
+  <div id="decision-panel">
+    <div class="decision-title" id="decision-title">关键抉择</div>
+    <div class="decision-subtitle" id="decision-subtitle">循环结束 · 新的线索指向了关键选择</div>
+    <div class="decision-desc" id="decision-desc"></div>
+    <div class="decision-choices" id="decision-choices"></div>
+    <div class="decision-note">⚠️ 此选择将影响后续剧情走向</div>
+  </div>
+</div>
+
+<!-- Bad Ending 面板 -->
+<div id="be-overlay">
+  <div class="be-title">BAD ENDING</div>
+  <div class="be-name" id="be-name"></div>
+  <div class="be-desc" id="be-desc"></div>
+  <div class="be-actions">
+    <button class="be-btn primary" id="be-backtrack-btn" onclick="backtrackToNode()">⟲ 回到上个决策点</button>
+    <button class="be-btn secondary" onclick="backtrackToNode('NODE_PROLOGUE')">回到最初</button>
+  </div>
+</div>
+
+<script>
+// ==================== 游戏数据 ====================
+
+const WEEKDAYS = ['周一','周二','周三','周四','周五','周六','周日'];
+const TIMES = ['清晨','上午','下午','傍晚','深夜'];
+const MAX_TIME_INDEX = TIMES.length - 1;
+
+const LOCATIONS = {
+  inn: {
+    id: 'inn', name: '云栖居', icon: '🏠',
+    desc: '一座古色古香的木结构旅馆，空气中弥漫着淡淡的檀香味。老板娘苏晚晴正在柜台后翻看一本泛黄的书。窗外雾气缭绕，隐约能看到古井广场的方向。',
+    npcs: ['su_wanqing'],
+    actions: ['talk', 'rest', 'investigate']
+  },
+  study: {
+    id: 'study', name: '陈教授书房', icon: '📚',
+    desc: '书房里堆满了古籍和物理学期刊。一面墙大小的黑板上写满了密密麻麻的公式，右下角有几行字迹在灯光下微微发着荧光。陈教授正伏案演算，桌上散落着奇怪的仪器零件。',
+    npcs: ['professor_chen'],
+    actions: ['talk', 'investigate']
+  },
+  square: {
+    id: 'square', name: '古井广场', icon: '⛲',
+    desc: '小镇的中心广场，古井就在正中央。井口盖着厚重的青石板，石板上刻着看不懂的古老纹路。站在这附近，总觉得空气在微微震颤，像是有什么东西在井底低语。',
+    npcs: [],
+    actions: ['investigate']
+  },
+  office: {
+    id: 'office', name: '镇公所', icon: '🏛️',
+    desc: '小镇的行政中心，一间不大的砖房。墙上贴着泛黄的公告，角落里堆着几摞档案。周警官正坐在办公桌后，手边放着一杯已经凉了的茶。',
+    npcs: ['officer_zhou'],
+    actions: ['talk', 'investigate']
+  },
+  teahouse: {
+    id: 'teahouse', name: '老茶馆', icon: '🍵',
+    desc: '小镇最老的建筑之一，木质结构已有些歪斜，却有一种奇异的安定感。茶香四溢，赵老正坐在老位子上，眯着眼睛擦拭一只青花瓷杯。',
+    npcs: ['old_zhao'],
+    actions: ['talk', 'investigate']
+  },
+  school: {
+    id: 'school', name: '废弃学堂', icon: '🏚️',
+    desc: '一座已被废弃多年的老学堂，桌椅蒙尘，黑板上还留着最后一堂课的板书。空气中有种奇怪的感觉——这里似乎并没有被真正「遗弃」。',
+    npcs: [],
+    actions: ['investigate']
+  }
+};
+
+const NPCS = {
+  su_wanqing: {
+    id: 'su_wanqing', name: '苏晚晴', role: '云栖居老板娘', avatar: '👩',
+    default_mood: '温和',
+    dialogue_tree: 'su_tree',
+    loop_memory: {} // per-loop talked status
+  },
+  professor_chen: {
+    id: 'professor_chen', name: '陈立人教授', role: '退休物理学家', avatar: '👨‍🦳',
+    default_mood: '沉思',
+    dialogue_tree: 'chen_tree',
+    loop_memory: {}
+  },
+  officer_zhou: {
+    id: 'officer_zhou', name: '周警官', role: '小镇警察', avatar: '👮',
+    default_mood: '警惕',
+    dialogue_tree: 'zhou_tree',
+    loop_memory: {}
+  },
+  old_zhao: {
+    id: 'old_zhao', name: '赵老', role: '茶馆主人', avatar: '👴',
+    default_mood: '和蔼',
+    dialogue_tree: 'zhao_tree',
+    loop_memory: {}
+  },
+  a_jiu: {
+    id: 'a_jiu', name: '阿九', role: '神秘少年', avatar: '👦',
+    default_mood: '神秘',
+    dialogue_tree: 'ajiu_tree',
+    visible_from_loop: 4,
+    loop_memory: {}
+  }
+};
+
+// ==================== 对话数据库 ====================
+
+// 苏晚晴对话树 — 按循环次数和触发条件分级
+const SU_DIALOGUES = {
+  // 第1-2次循环中的基础对话
+  early: [
+    {
+      trigger: { min_loop: 0, max_loop: 2, day: null },
+      text: '欢迎来到云栖居，林先生。您的房间在二楼走廊尽头，窗外的风景很不错……至少天气好的时候是这样的。',
+      mood: '温和',
+      clue: null,
+      choices: [
+        { text: '谢谢，这个小镇平时都这么安静吗？', next: 'early_quiet' },
+        { text: '您在这里开店多久了？', next: 'early_history' }
+      ]
+    },
+    {
+      id: 'early_quiet', text: '是啊……一直都很安静。有时候太安静了，安静得让人觉得……不太真实。您先休息吧，有什么需要随时找我。',
+      mood: '温和（略有迟疑）', clue: 'su_hint_1', knowledge: '小镇过于安静，苏晚晴似乎话中有话',
+      choices: [{ text: '好的，谢谢。', next: null, close: true }]
+    },
+    {
+      id: 'early_history', text: '十二年了。我大学毕业那年来的，本来是旅游……后来就没走成。雾隐镇就是这样，来了的人，大多留下来了。',
+      mood: '怀念', clue: null,
+      choices: [{ text: '听起来是个有魅力的地方。', next: null, close: true }]
+    }
+  ],
+  // 第3次循环起 — 开始试探
+  mid: [
+    {
+      trigger: { min_loop: 3, max_loop: 5, day: null },
+      text: '林先生，您有没有觉得……最近天气很奇怪？每天都像是重复的。',
+      mood: '试探（压低声音）',
+      clue: 'su_testing',
+      knowledge: '苏晚晴在试探我是否注意到了循环',
+      choices: [
+        { text: '确实……我也有这种感觉。', next: 'mid_confirm', requires: 'su_testing' },
+        { text: '天气？没太注意。', next: 'mid_deny' }
+      ]
+    },
+    {
+      id: 'mid_confirm', text: '……原来您也感觉到了。我就知道，我就知道不是我的错觉！（她激动地按住你的手，然后迅速松开，环顾四周）对不起，我失态了。今晚……请来古井广场，我有话对您说。',
+      mood: '激动→克制', clue: 'su_awakened', knowledge: '苏晚晴也是觉醒者！她约我今晚在古井广场见面',
+      choices: [
+        { text: '好，今晚我一定去。', next: null, close: true, event: 'meet_su_at_square' }
+      ]
+    },
+    {
+      id: 'mid_deny', text: '……是吗。也许是我多心了。雾隐镇的雾，有时候让人产生错觉。您早点休息。',
+      mood: '失落', clue: null,
+      choices: [{ text: '晚安。', next: null, close: true }]
+    }
+  ],
+  // 确认觉醒后
+  late: [
+    {
+      trigger: { min_loop: 6, max_loop: 99, day: null, requires: 'su_awakened' },
+      text: '你来了。时间不多了。我知道你能记住每一次循环——我也是。我等了太久，终于等到了一个能看见一切的人。',
+      mood: '坚定',
+      clue: 'su_truth_part1',
+      knowledge: '苏晚晴是第3个觉醒者，她已经孤独地经历了数十次循环',
+      choices: [
+        { text: '到底发生了什么？为什么会循环？', next: 'late_explain' },
+        { text: '还有其他人能记住吗？', next: 'late_others' }
+      ]
+    },
+    {
+      id: 'late_explain', text: '…古井。一切的源头在古井下面。1943年，有人在那里做了不该做的事。自那以后，小镇就时不时地……「打转」。但这一次不一样，这次转得太久了。',
+      mood: '恐惧', clue: 'well_origin_1943', knowledge: '循环的源头在古井之下，与1943年的某件事有关',
+      choices: [{ text: '我该怎么阻止它？', next: 'late_how' }]
+    },
+    {
+      id: 'late_how', text: '后山。在后山有一座祭坛……但去那里的路只有在周六才会显现。而且你必须带上「钥匙」——你自己就是最后一把钥匙。去找陈教授，他研究这个比我深。但要小心……「它」在看着我们。',
+      mood: '紧迫', clue: 'altar_path_saturday', knowledge: '后山祭坛在周六出现，需要钥匙。陈教授知道更多。有「东西」在监视。',
+      choices: [{ text: '我明白了。我会小心的。', next: null, close: true }]
+    },
+    {
+      id: 'late_others', text: '之前有六个人……六个觉醒者。他们一个接一个地消失了。我没有消失，因为我学会了隐藏——不在周日午夜去古井广场，不在相同的时刻做相同的事。但你还是得小心。',
+      mood: '悲伤', clue: 'six_awakened_lost', knowledge: '之前有6位觉醒者消失了。周日午夜接近古井有危险。',
+      choices: [{ text: '谢谢你的提醒……', next: null, close: true }]
+    }
+  ]
+};
+
+// 陈教授对话树
+const CHEN_DIALOGUES = {
+  intro: [
+    {
+      trigger: { min_loop: 0, max_loop: 2 },
+      text: '（头也不抬）你是谁？记者？我不接受采访。除非你对量子引力理论有研究，否则请不要打扰我的工作。',
+      mood: '冷漠',
+      choices: [
+        { text: '我不是来采访的。我听说您在研究……异常现象。', next: 'chen_hook' },
+        { text: '抱歉打扰了。', next: null, close: true }
+      ]
+    },
+    {
+      id: 'chen_hook', text: '（猛地抬头）异常现象？谁告诉你的？（他仔细打量了你几秒，然后叹了口气）如果你是来嘲笑一个老疯子的，请回吧。',
+      mood: '警觉→疲惫',
+      choices: [
+        { text: '我经历过。时间……在重复。', next: 'chen_trust_1' }
+      ]
+    },
+    {
+      id: 'chen_trust_1', text: '……你也是？天哪。我还以为只有我一个人记得。请坐。（他快速擦了擦眼镜）你记不记得，每次循环中，黑板上的公式都会重置——但只有右下角的三行不会？',
+      mood: '兴奋',
+      clue: 'chen_formula',
+      knowledge: '陈教授发现黑板上某些公式不会被重置，这可能是突破循环的关键',
+      choices: [
+        { text: '那三行公式是什么意思？', next: 'chen_formula_explain' }
+      ]
+    },
+    {
+      id: 'chen_formula_explain', text: '这是一个「时间锚点」方程。意味着在循环中存在几个固定的「锚点」——它们不受重置影响。古井是第一个锚点，那三行公式是第二个……理论上，应该有七个锚点，对应着修复时序之枢所需的七把钥匙。',
+      mood: '专注',
+      clue: 'seven_anchors',
+      knowledge: '存在7个不受循环影响的「时间锚点」，对应7把钥匙。古井和公式各是一个。',
+      choices: [
+        { text: '时序之枢？那是什么？', next: 'chen_chronos' }
+      ]
+    },
+    {
+      id: 'chen_chronos', text: '一座上古祭坛，就在后山。它是一台……时间机器，或者更准确地说，时间牢笼。有人不小心把它打开了，现在它正在蚕食这个小镇的时间。你需要找到七个锚点，在第49次循环结束前修复它。否则……（他沉默了）',
+      mood: '沉重',
+      clue: 'chronos_anchor_reveal',
+      knowledge: '后山有时序之枢祭坛，需在第49次循环前找到7个锚点修复它，否则小镇将永远消失',
+      choices: [
+        { text: '第49次……还有时间。我该怎么做？', next: 'chen_mission' }
+      ]
+    },
+    {
+      id: 'chen_mission', text: '去找阿九。那个孩子……他不是人。他在废弃学堂等你。只有真正的觉醒者才能看到他。还有，记住苏晚晴的话——周六去后山，带着你的钥匙。',
+      mood: '坚决',
+      clue: 'ajiu_location',
+      knowledge: '阿九在废弃学堂，只有觉醒者能看到他。周六带着钥匙去后山祭坛。',
+      choices: [{ text: '我明白了。谢谢你，教授。', next: null, close: true }]
+    }
+  ]
+};
+
+// 周警官对话树
+const ZHOU_DIALOGUES = {
+  intro: [
+    {
+      trigger: {},
+      text: '你是那个记者吧？我建议你离这里远一点。这个镇上……最近不太平。',
+      mood: '警惕',
+      choices: [
+        { text: '不太平是什么意思？', next: 'zhou_uneasy' },
+        { text: '我只是来旅游的。', next: 'zhou_tourist' }
+      ]
+    },
+    {
+      id: 'zhou_uneasy', text: '我查过档案。过去三个月，这个镇上报了七起失踪案——但档案记录上只有三个名字。另外四个，我找不到任何书面记录。就像是……他们从来没存在过。',
+      mood: '不安',
+      clue: 'missing_people',
+      knowledge: '周警官发现失踪人口记录存在矛盾，部分人的记录似乎被「抹去」了',
+      choices: [
+        { text: '你觉得是为什么？', next: 'zhou_why' }
+      ]
+    },
+    {
+      id: 'zhou_why', text: '我不知道！我每天晚上都写工作日志，但第二天早上日志就变回前一天的样子。我试过拍照、发邮件，全都会消失。如果我说这些让你觉得我疯了……那我可能确实疯了。',
+      mood: '崩溃边缘',
+      clue: 'zhou_reset_log',
+      knowledge: '周警官的工作日志每天都会重置，他曾尝试拍照留存但全部消失',
+      choices: [
+        { text: '你没疯。我可以证明，时间确实在重复。', next: 'zhou_ally', requires: 'su_awakened' }
+      ]
+    },
+    {
+      id: 'zhou_ally', text: '……你说真的？那好，我需要你帮我一个忙。档案室在周五下午不会锁门——别问我为什么。去查1930年代到1940年代的档案，找关于一个叫「佐藤健一」的日本人的记录。',
+      mood: '重燃希望',
+      clue: 'zhou_archives',
+      knowledge: '档案室周五下午不锁门。需要查找「佐藤健一」——1943年实验的日本学者',
+      choices: [{ text: '我会去查的。', next: null, close: true }]
+    },
+    {
+      id: 'zhou_tourist', text: '那就好好享受你的旅程。但听我的劝——天一黑就别在外面逛。尤其是周日晚上。',
+      mood: '严肃',
+      clue: 'zhou_warning',
+      knowledge: '周警官警告：天黑不要外出，尤其是周日晚上',
+      choices: [{ text: '……好的，我会注意的。', next: null, close: true }]
+    }
+  ]
+};
+
+// 赵老对话树
+const ZHAO_DIALOGUES = {
+  intro: [
+    {
+      trigger: {},
+      text: '来啦？坐。喝杯茶。这茶是我自己种的，在山坡上。雾隐镇的水土养人——养得人都舍不得走了。',
+      mood: '和蔼',
+      choices: [
+        { text: '赵老，您在这里住了多久了？', next: 'zhao_history' },
+        { text: '这小镇有没有什么……奇怪的传说？', next: 'zhao_legend' }
+      ]
+    },
+    {
+      id: 'zhao_history', text: '我这辈子都在这里。我爹也是，我爷爷也是。但我爹跟我说过一件事……1943年，有个日本人来了镇上。他不喝茶，不和人说话，每天就围着古井转。后来有一天晚上，一道蓝光从井口冲出来……第二天，那个人就消失了。',
+      mood: '回忆',
+      clue: 'zhao_1943',
+      knowledge: '1943年一个叫佐藤的日本人在古井旁做实验，一道蓝光后他消失了',
+      choices: [
+        { text: '蓝光……您亲眼见过吗？', next: 'zhao_light' }
+      ]
+    },
+    {
+      id: 'zhao_light', text: '见过。就在几个月前。和当年一模一样。自那以后，我就觉得日子不对劲……明明过了七天，茶馆的日历又从周一算起。但我老了，没人信一个老头子的话。',
+      mood: '无奈',
+      clue: 'zhao_cycle_aware',
+      knowledge: '赵老察觉到了循环，他知道日历会重置',
+      choices: [
+        { text: '我信您。赵老，古井下面到底是什么？', next: 'zhao_well' }
+      ]
+    },
+    {
+      id: 'zhao_well', text: '我爹临死前告诉我——那不是井，是一道门。门后面是一座祭祀时间的庙。但他没说完就走了。我只知道，如果要打开那道门，需要七件东西……我爹留了一件给我，在茶馆的地下室。等时候到了，你来拿。',
+      mood: '凝重',
+      clue: 'zhao_key',
+      knowledge: '古井是一道门，通往时间祭坛。赵老的父亲留下了一把钥匙，藏在茶馆地下室',
+      choices: [{ text: '感谢您……我一定会来的。', next: null, close: true }]
+    },
+    {
+      id: 'zhao_legend', text: '传说啊……那可多了。有一个最老的故事，说雾隐镇的雾不是雾，是「时间碎片」。每一片雾都是一段被遗忘的时间。有时候风一吹，你就能闻到不属于这个时代的味道——胭脂香、火药味、新鲜的竹子……',
+      mood: '讲述',
+      clue: 'zhao_time_fog',
+      knowledge: '雾隐镇的雾可能是「时间碎片」，蕴含着不同时代的记忆',
+      choices: [{ text: '好奇妙的故事……', next: null, close: true }]
+    }
+  ]
+};
+
+// 阿九对话树
+const AJIU_DIALOGUES = {
+  intro: [
+    {
+      trigger: {},
+      text: '你终于能看见我了。我在等你。等了……四十七次循环。',
+      mood: '神秘',
+      clue: 'ajiu_first',
+      knowledge: '阿九能感知所有循环，他在等一个真正的觉醒者',
+      choices: [
+        { text: '你是谁？你怎么知道循环的事？', next: 'ajiu_who' }
+      ]
+    },
+    {
+      id: 'ajiu_who', text: '我是祭坛的守护灵。用你们的话说……我是一个NPC——不，我是比NPC更古老的存在。时序之枢创造了我，让我看守这道门。但现在，门坏了。它需要七把钥匙才能修复。',
+      mood: '平静',
+      clue: 'ajiu_guardian',
+      knowledge: '阿九是时序之枢祭坛的守护灵，祭坛需要7把钥匙修复',
+      choices: [
+        { text: '我是第七把钥匙，对吗？', next: 'ajiu_seven' }
+      ]
+    },
+    {
+      id: 'ajiu_seven', text: '对。你是最后一把——「记忆」。之前的六把分别是：尘、水、火、风、光、音。苏晚晴拿到了「水」，陈教授拿到了「光」，赵老藏了「尘」，周警官无意中拿着「风」……剩下的，在祭坛深处。',
+      mood: '透露真相',
+      clue: 'seven_keys_map',
+      knowledge: '七把钥匙：尘(赵老)、水(苏晚晴)、光(陈教授)、风(周警官)、火、音、记忆(玩家)',
+      choices: [
+        { text: '周六去后山，要带上所有钥匙……对吗？', next: 'ajiu_final' }
+      ]
+    },
+    {
+      id: 'ajiu_final', text: '是的。但这是第48次循环——你还有一次机会。在第49次循环的周六，带上所有钥匙，去祭坛。修复时序之心。如果你失败了……在第50次循环开始之前，一切都将归零。不是重置——是消失。',
+      mood: '严肃',
+      clue: 'ajiu_final_warning',
+      knowledge: '必须在第49次循环完成修复。第50次循环开始前失败 = 彻底消失',
+      choices: [{ text: '我会做到的。', next: null, close: true }]
+    }
+  ]
+};
+
+// ==================== 游戏状态 ====================
+const state = {
+  // --- 阶段系统 ---
+  phase: 'prologue',  // prologue | phase1 | phase2 | phase3 | phase4 | phase5 | ending
+  loop: 0,            // 0=序章(循环前), 1+=第N次循环
+  dayIndex: 0,        // 0=周一 ~ 6=周日
+  timeIndex: 0,       // 0=清晨 ~ 4=深夜
+  location: 'inn',
+
+  // --- 主线任务 ---
+  mainQuest: {
+    id: 'find_cheng',
+    title: '找到程远舟的下落',
+    subtasks: [
+      { id: 'A', title: '调查程远舟在镇上的行踪', done: false, neededClues: 2 },
+      { id: 'B', title: '发现小镇的时间异常', done: false, neededClues: 3 },
+      { id: 'C', title: '确认循环的存在', done: false, neededClues: 5 },
+      { id: 'D', title: '揭开1943年实验真相', done: false, neededClues: 8 },
+      { id: 'E', title: '寻找七把钥匙', done: false, neededClues: 12 },
+      { id: 'F', title: '修复时序之枢', done: false, neededClues: 15 }
+    ]
+  },
+
+  // --- 线索 & 知识 ---
+  knowledge: [],
+  truthProgress: 0,
+  triggeredEvents: [],
+
+  // --- 循环状态 ---
+  npcTalkedThisLoop: {},
+  newCluesThisLoop: 0,        // 本轮新增线索计数（用于决策点触发）
+  resetCountdown: false,
+  inDialogue: false,
+  dialogueHistory: [],
+  meetingSuAtSquare: false,
+
+  // --- 决策系统 ---
+  decisions: {
+    alpha: { triggered: false, choice: null },   // 信任谁
+    beta:  { triggered: false, choice: null },   // 代价
+    gamma: { triggered: false, choice: null }    // 终局
+  },
+  pendingDecision: null,  // { id, title, description, options }
+  lastSaveNode: 'NODE_PROLOGUE',
+
+  // --- 存档节点 ---
+  saveNodes: {},
+  // 格式: { NODE_ID: { phase, loop, dayIndex, timeIndex, knowledge:[...], triggeredEvents:[...], decisions:{...}, ... } }
+
+  // --- AI会话追踪 ---
+  currentSessionNPC: null,
+  sessionMessages: [],
+  sessionCoveredTopics: [],
+  sessionTurnCount: 0,
+  checkpoints: {
+    su_confirmed: false,
+    chen_trusted: false,
+    zhou_ally: false,
+    zhao_key_ready: false,
+    ajiu_visible: false,
+    all_keys_collected: false
+  }
+};
+
+// ==================== DOM 引用 ====================
+const $ = (id) => document.getElementById(id);
+const titleScreen = $('title-screen');
+const gameScreen = $('game-screen');
+const dialogueOverlay = $('dialogue-overlay');
+const loopReset = $('loop-reset');
+const notification = $('notification');
+
+// ==================== 粒子背景 ====================
+function initParticles() {
+  const canvas = $('particles');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const particles = Array.from({ length: 40 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    vx: (Math.random() - 0.5) * 0.3,
+    vy: (Math.random() - 0.5) * 0.3,
+    size: Math.random() * 2 + 0.5,
+    alpha: Math.random() * 0.4 + 0.1
+  }));
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = canvas.width;
+      if (p.x > canvas.width) p.x = 0;
+      if (p.y < 0) p.y = canvas.height;
+      if (p.y > canvas.height) p.y = 0;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(200,160,80,${p.alpha})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(animate);
+  }
+  animate();
+}
+
+// ==================== UI 更新函数 ====================
+function updateTopBar() {
+  $('loop-count').textContent = `第${state.loop}次`;
+  $('current-day').textContent = WEEKDAYS[state.dayIndex];
+  $('current-time').textContent = TIMES[state.timeIndex];
+
+  const totalSteps = 7 * 5; // 7 days × 5 time slots
+  const currentSteps = state.dayIndex * 5 + state.timeIndex;
+  const progress = Math.min(100, (currentSteps / totalSteps) * 100);
+  $('time-progress-fill').style.width = progress + '%';
+
+  // 进度条颜色变化（接近周日午夜时变红）
+  if (state.dayIndex >= 5 || (state.dayIndex === 4 && state.timeIndex >= 3)) {
+    $('time-progress-fill').style.background = 'linear-gradient(90deg, #c04040, #c878e0, #c04040)';
+  } else {
+    $('time-progress-fill').style.background = 'linear-gradient(90deg, #5080c0, #c878e0, #c04040)';
+  }
+
+  $('truth-progress').textContent = state.truthProgress + '%';
+
+  // 更新阶段状态
+  updatePhaseIndicator();
+  updateQuestDisplay();
+}
+
+function updateLocationView() {
+  const loc = LOCATIONS[state.location];
+  $('loc-icon').textContent = loc.icon;
+  $('loc-name').textContent = loc.name;
+  $('loc-desc').textContent = loc.desc;
+
+  // 更新地点导航
+  const nav = $('location-nav');
+  nav.innerHTML = Object.values(LOCATIONS).map(l => {
+    const activeClass = l.id === state.location ? ' active' : '';
+    return `<span class="location-pill${activeClass}" onclick="moveTo('${l.id}')">${l.icon} ${l.name}</span>`;
+  }).join('');
+
+  // 更新NPC列表
+  const npcList = $('npc-list');
+  const presentNPCs = loc.npcs.filter(nid => {
+    const npc = NPCS[nid];
+    if (npc.visible_from_loop && state.loop < npc.visible_from_loop) return false;
+    return true;
+  });
+
+  // 检查阿九是否应该在废弃学堂（Phase 3 起可见）
+  if (state.location === 'school' && (state.phase === 'phase3' || state.phase === 'phase4' || state.phase === 'phase5')) {
+    if (!presentNPCs.includes('a_jiu')) presentNPCs.push('a_jiu');
+  }
+
+  npcList.innerHTML = presentNPCs.map(nid => {
+    const npc = NPCS[nid];
+    const talked = state.npcTalkedThisLoop[nid];
+    const hasClue = !talked;
+    return `
+      <div class="npc-card${talked ? ' talked' : ''}" onclick="startDialogue('${nid}')">
+        <div class="npc-clue-badge${hasClue ? ' show' : ''}"></div>
+        <div class="npc-avatar">${npc.avatar}</div>
+        <div class="npc-name">${npc.name}</div>
+        <div class="npc-role">${npc.role}</div>
+      </div>
+    `;
+  }).join('');
+
+  if (presentNPCs.length === 0) {
+    npcList.innerHTML = '<div style="color:var(--text-dim);font-size:13px;padding:12px 0;">这里暂时没有人…</div>';
+  }
+
+  // 更新行动按钮
+  const actionBar = $('action-bar');
+  const actions = loc.actions || [];
+  actionBar.innerHTML = `
+    ${actions.includes('talk') ? '<button class="action-btn primary" onclick="autoTalk()">💬 交谈</button>' : ''}
+    ${actions.includes('rest') ? '<button class="action-btn" onclick="restAction()">🛏️ 休息（推进时间）</button>' : ''}
+    ${actions.includes('investigate') ? '<button class="action-btn" onclick="investigateAction()">🔍 调查</button>' : ''}
+  `;
+}
+
+function updateKnowledgePanel() {
+  const list = $('knowledge-list');
+  $('clue-count').textContent = state.knowledge.length + ' 条线索';
+
+  if (state.knowledge.length === 0) {
+    list.innerHTML = '<div class="knowledge-empty">📝<br>尚无记录<br>探索小镇，与居民交谈<br>收集关于循环的线索</div>';
+    return;
+  }
+
+  list.innerHTML = state.knowledge.map(k =>
+    `<div class="knowledge-item">${k}</div>`
+  ).join('');
+}
+
+function showNotification(msg) {
+  notification.textContent = msg;
+  notification.classList.add('show');
+  setTimeout(() => notification.classList.remove('show'), 2500);
+}
+
+function advanceTime(hours = 1) {
+  const newTimeIndex = Math.min(MAX_TIME_INDEX, state.timeIndex + hours);
+  let dayAdvance = 0;
+
+  if (newTimeIndex > MAX_TIME_INDEX) {
+    dayAdvance = Math.floor(newTimeIndex / (MAX_TIME_INDEX + 1));
+    state.timeIndex = newTimeIndex % (MAX_TIME_INDEX + 1);
+  } else {
+    state.timeIndex = newTimeIndex;
+    if (state.timeIndex >= MAX_TIME_INDEX) {
+      dayAdvance = 1;
+      state.timeIndex = 0;
+    }
+  }
+
+  while (dayAdvance > 0) {
+    state.dayIndex++;
+    dayAdvance--;
+    if (state.dayIndex >= 7) {
+      // 周日结束 → 循环重置
+      triggerLoopReset();
+      return;
+    }
+  }
+
+  // 检查特殊事件
+  checkDayEvents();
+
+  updateTopBar();
+  updateLocationView();
+}
+
+function checkDayEvents() {
+  // 周三晚上 → 苏晚晴可能在古井边
+  if (state.dayIndex === 2 && state.timeIndex >= 3 && state.meetingSuAtSquare && state.location !== 'square') {
+    showNotification('💡 苏晚晴可能在古井广场等你...');
+  }
+
+  // 周五下午 → 档案室不锁门
+  if (state.dayIndex === 4 && state.timeIndex >= 2) {
+    if (!state.triggeredEvents.includes('archives_open')) {
+      state.triggeredEvents.push('archives_open');
+      showNotification('📂 镇公所档案室的门似乎没有锁...');
+    }
+  }
+
+  // 周六 → 后山路径显现
+  if (state.dayIndex === 5 && !state.triggeredEvents.includes('altar_path_visible')) {
+    state.triggeredEvents.push('altar_path_visible');
+    showNotification('🏔️ 后山的迷雾散去，一条小径隐约可见...');
+  }
+}
+
+// ==================== 行动函数 ====================
+function moveTo(locationId) {
+  if (state.inDialogue) return;
+  if (state.location === locationId) return;
+
+  state.location = locationId;
+  advanceTime(0); // 移动消耗一个时间单位
+  updateLocationView();
+  showNotification(`前往 ${LOCATIONS[locationId].name}`);
+}
+
+function restAction() {
+  if (state.inDialogue) return;
+  showNotification('你休息了一段时间...');
+  advanceTime(2); // 休息推进2个时间段
+}
+
+function investigateAction() {
+  if (state.inDialogue) return;
+
+  const loc = LOCATIONS[state.location];
+  const investigationResults = {
+    inn: { text: '你在旅馆四处查看。在二楼走廊的角落里，发现了一张褪色的照片——1943年，一群人在古井前的合影。背面写着："时序之心，七钥归一。"', knowledge: '在旅馆发现了1943年的合影照片，背面写着"时序之心，七钥归一"', clue: 'photo_1943' },
+    study: { text: '你仔细查看黑板上的公式。右下角那三行确实和其他部分不同——墨水微微发光。陈教授在旁边用小字标注："不被重置的坐标 → 锚点理论成立"。', knowledge: '陈教授黑板上不被重置的公式，证实了"时间锚点"理论', clue: 'anchor_formula' },
+    square: { text: '你靠近古井，伸手触摸青石板。石头冰凉，纹路在指尖下似乎微微颤动。你注意到石板的缝隙中有微弱的蓝色光芒渗出——尤其是在接近午夜的时候会更亮。', knowledge: '古井青石板下有蓝色光芒，尤其在接近午夜时更亮——与循环重置有关', clue: 'well_blue_light' },
+    office: { text: '你在档案室翻阅档案。找到一份1943年的登记记录："佐藤健一，日本物理学家，获准在此进行科学考察。"记录在同年9月被涂黑，旁边用红笔写着"终止"两个字。', knowledge: '档案中确认了佐藤健一1943年的存在，他的考察记录被强行终止', clue: 'sato_record' },
+    teahouse: { text: '在茶馆的角落里，你发现了一面挂满老照片的墙。其中一张是赵老年轻时和一个中年男人的合影——那人的眉眼间有几分和阿九相似。', knowledge: '赵老年轻时和一个与阿九相似的人合影——阿九的外貌可能基于某个真实存在的人', clue: 'zhao_photo' },
+    school: {
+      text: (state.phase === 'phase3' || state.phase === 'phase4' || state.phase === 'phase5')
+        ? '你在废弃学堂深处发现一个角落，那里有一张小孩的课桌，上面歪歪扭扭地刻着："我是阿九。我能看到所有循环。你是第几个来找我的？"课桌抽屉里有一些发黄的画，画着一个发光的圆环和七个小点。'
+        : '你在废弃学堂四处查看，除了满地的灰尘和旧课本，没发现什么特别的东西……但总觉得有人在看着你。',
+      knowledge: (state.phase === 'phase3' || state.phase === 'phase4' || state.phase === 'phase5') ? '废弃学堂中有阿九留下的信息——他知道会有人来找他。画中描绘了时序之枢和七把钥匙。' : '废弃学堂中有一种被注视的感觉',
+      clue: (state.phase === 'phase3' || state.phase === 'phase4' || state.phase === 'phase5') ? 'ajiu_desk' : null
+    }
+  };
+
+  const result = investigationResults[state.location];
+  if (result) {
+    if (result.clue && !state.triggeredEvents.includes(result.clue)) {
+      state.triggeredEvents.push(result.clue);
+      addKnowledge(result.knowledge);
+      showDialogueOverlay('系统', '🔍', '发现', result.text, []);
+    } else {
+      showNotification('已经调查过这里了，没有新的发现。');
+    }
+  }
+
+  advanceTime(1);
+}
+
+function autoTalk() {
+  const loc = LOCATIONS[state.location];
+  const presentNPCs = loc.npcs.filter(nid => {
+    const npc = NPCS[nid];
+    if (npc.visible_from_loop && state.loop < npc.visible_from_loop) return false;
+    return true;
+  });
+
+  // 检查阿九（Phase 3 起可见）
+  if (state.location === 'school' && (state.phase === 'phase3' || state.phase === 'phase4' || state.phase === 'phase5') && !presentNPCs.includes('a_jiu')) {
+    presentNPCs.push('a_jiu');
+  }
+
+  if (presentNPCs.length > 0) {
+    const untalked = presentNPCs.filter(nid => !state.npcTalkedThisLoop[nid]);
+    const target = untalked.length > 0 ? untalked[0] : presentNPCs[0];
+    startDialogue(target);
+  } else {
+    showNotification('这里没有人可以交谈');
+  }
+}
+
+// ==================== 对话系统 ====================
+function startDialogue(npcId) {
+  if (state.inDialogue) return;
+  const npc = NPCS[npcId];
+  if (!npc) return;
+
+  state.inDialogue = true;
+  state.currentNPC = npcId;
+  state.dialogueStep = 0;
+
+  // 获取合适的对话
+  const dialogue = getRelevantDialogue(npcId);
+  if (dialogue) {
+    showDialogueOverlay(npc.name, npc.avatar, dialogue.mood || npc.default_mood, dialogue.text, dialogue.choices || []);
+    state.currentDialogueData = dialogue;
+  } else {
+    // 如果没有更多对话，给默认回复
+    showDialogueOverlay(npc.name, npc.avatar, npc.default_mood, '……（对方似乎暂时不想多说什么）', []);
+  }
+}
+
+function getRelevantDialogue(npcId) {
+  const allKnowledge = state.knowledge.join(' ');
+
+  let dialogues;
+  let conditions;
+
+  switch (npcId) {
+    case 'su_wanqing':
+      // 按阶段分级
+      if (state.phase === 'phase3' || state.phase === 'phase4' || state.phase === 'phase5') {
+        dialogues = SU_DIALOGUES.late;
+      } else if (state.phase === 'phase2') {
+        dialogues = SU_DIALOGUES.mid;
+      } else {
+        dialogues = SU_DIALOGUES.early;
+      }
+      break;
+
+    case 'professor_chen':
+      dialogues = CHEN_DIALOGUES.intro;
+      // 按玩家知识排序
+      if (allKnowledge.includes('su_awakened')) {
+        // 可以跳过intro
+        const deeper = dialogues.find(d => d.id === 'chen_formula_explain');
+        if (deeper && !state.npcTalkedThisLoop[npcId]) return dialogues[2] || dialogues[0]; // 从信任阶段开始
+      }
+      break;
+
+    case 'officer_zhou':
+      dialogues = ZHOU_DIALOGUES.intro;
+      break;
+
+    case 'old_zhao':
+      dialogues = ZHAO_DIALOGUES.intro;
+      break;
+
+    case 'a_jiu':
+      dialogues = AJIU_DIALOGUES.intro;
+      break;
+
+    default:
+      return null;
+  }
+
+  // 找到合适的对话节点
+  const talked = state.npcTalkedThisLoop[npcId];
+  if (talked && dialogues.length > 0) {
+    // 已经谈过话了，给一个简短的后续对话
+    return {
+      text: '……你还有什么想问的？不过我知道的都已经告诉你了。',
+      mood: '平静',
+      choices: [{ text: '好的，打扰了。', next: null, close: true }]
+    };
+  }
+
+  // 返回第一个对话
+  return dialogues[0] || null;
+}
+
+function showDialogueOverlay(name, avatar, mood, text, choices) {
+  $('dlg-avatar').textContent = avatar;
+  $('dlg-name').textContent = name;
+  $('dlg-mood').textContent = mood ? `· ${mood}` : '';
+  $('dlg-text').innerHTML = '';
+  $('dialogue-choices').innerHTML = '';
+
+  dialogueOverlay.classList.add('active');
+  state.inDialogue = true;
+
+  // 打字机效果
+  let i = 0;
+  const speed = 35;
+  function typeChar() {
+    if (i < text.length) {
+      $('dlg-text').textContent = text.substring(0, i + 1);
+      $('dlg-text').innerHTML += '<span class="cursor"></span>';
+      i++;
+      setTimeout(typeChar, speed);
+    } else {
+      // 打字完成，显示选项
+      $('dlg-text').textContent = text;
+      renderChoices(choices);
+    }
+  }
+  typeChar();
+}
+
+function renderChoices(choices) {
+  const container = $('dialogue-choices');
+  if (!choices || choices.length === 0) {
+    container.innerHTML = '';
+    return;
+  }
+
+  container.innerHTML = choices.map((choice, idx) => {
+    let locked = false;
+    if (choice.requires) {
+      // 检查是否需要某个知识
+      const hasKnowledge = state.knowledge.some(k => k.includes(choice.requires));
+      if (!hasKnowledge) locked = true;
+    }
+    return `<button class="dialogue-choice${locked ? ' locked' : ''}" ${locked ? 'disabled' : ''} onclick="selectChoice(${idx})">${locked ? '🔒 ' : ''}${choice.text}</button>`;
+  }).join('');
+}
+
+function selectChoice(index) {
+  const dialogue = state.currentDialogueData;
+  if (!dialogue || !dialogue.choices) return;
+
+  const choice = dialogue.choices[index];
+  if (!choice) return;
+  if (choice.requires) {
+    const hasKnowledge = state.knowledge.some(k => k.includes(choice.requires));
+    if (!hasKnowledge) return;
+  }
+
+  // 记录线索
+  if (dialogue.clue && !state.triggeredEvents.includes(dialogue.clue)) {
+    state.triggeredEvents.push(dialogue.clue);
+  }
+
+  // 添加知识
+  if (dialogue.knowledge) {
+    addKnowledge(dialogue.knowledge);
+  }
+
+  // 触发事件
+  if (choice.event) {
+    state.triggeredEvents.push(choice.event);
+    if (choice.event === 'meet_su_at_square') {
+      state.meetingSuAtSquare = true;
+      showNotification('🌙 今晚去古井广场见苏晚晴...');
+    }
+  }
+
+  // 标记已对话
+  if (state.currentNPC) {
+    state.npcTalkedThisLoop[state.currentNPC] = true;
+  }
+
+  if (choice.close) {
+    closeDialogue();
+    return;
+  }
+
+  // 如果有下一步，继续对话
+  if (choice.next) {
+    const allDialogues = getAllDialoguesForNPC(state.currentNPC);
+    const nextDialogue = allDialogues.find(d => d.id === choice.next);
+    if (nextDialogue) {
+      state.currentDialogueData = nextDialogue;
+      const npc = NPCS[state.currentNPC];
+      showDialogueOverlay(npc.name, npc.avatar, nextDialogue.mood || npc.default_mood, nextDialogue.text, nextDialogue.choices || []);
+      return;
+    }
+  }
+
+  closeDialogue();
+}
+
+function getAllDialoguesForNPC(npcId) {
+  switch (npcId) {
+    case 'su_wanqing': return [...SU_DIALOGUES.early, ...SU_DIALOGUES.mid, ...SU_DIALOGUES.late];
+    case 'professor_chen': return CHEN_DIALOGUES.intro;
+    case 'officer_zhou': return ZHOU_DIALOGUES.intro;
+    case 'old_zhao': return ZHAO_DIALOGUES.intro;
+    case 'a_jiu': return AJIU_DIALOGUES.intro;
+    default: return [];
+  }
+}
+
+function closeDialogue() {
+  dialogueOverlay.classList.remove('active');
+  state.inDialogue = false;
+
+  // 重置输入框
+  const input = $('dialogue-text-input');
+  const inputBar = $('dialogue-input-bar');
+  if (input) { input.value = ''; input.disabled = false; }
+  if (inputBar) inputBar.classList.add('hidden');
+  const sendBtn = $('dialogue-send-btn');
+  if (sendBtn) sendBtn.disabled = false;
+
+  // 清理 AI 会话状态
+  if (DEEPSEEK_CONFIG.mode === 'ai') {
+    sessionCleanup();
+  }
+
+  state.currentNPC = null;
+  state.currentDialogueData = null;
+
+  // 推进时间
+  advanceTime(1);
+
+  // 更新UI
+  updateLocationView();
+  updateKnowledgePanel();
+}
+
+function addKnowledge(text) {
+  if (!state.knowledge.includes(text)) {
+    state.knowledge.push(text);
+    // 估算真相进度
+    state.truthProgress = Math.min(100, Math.floor(state.knowledge.length * 5));
+
+    // 追踪本轮新增线索（用于决策点触发判断）
+    state.newCluesThisLoop = (state.newCluesThisLoop || 0) + 1;
+
+    // 标记新增
+    const knowledgeList = $('knowledge-list');
+    const item = document.createElement('div');
+    item.className = 'knowledge-item new';
+    item.textContent = text;
+    if (knowledgeList.querySelector('.knowledge-empty')) {
+      knowledgeList.innerHTML = '';
+    }
+    knowledgeList.appendChild(item);
+    setTimeout(() => item.classList.remove('new'), 2000);
+
+    $('clue-count').textContent = state.knowledge.length + ' 条线索';
+    updateTopBar();
+    updateKnowledgePanel();
+  }
+}
+
+// ==================== 循环重置 ====================
+function triggerLoopReset() {
+  state.inDialogue = true;
+  $('loop-reset').classList.add('active');
+  $('reset-num').textContent = state.loop + 1;
+
+  // 播放重置动画
+  setTimeout(() => {
+    // 重置世界状态
+    state.dayIndex = 0;
+    state.timeIndex = 0;
+    state.loop++;
+    state.npcTalkedThisLoop = {};
+
+    // 循环次数足够多时解锁新内容
+    if (state.loop >= 4 && !state.triggeredEvents.includes('ajiu_visible')) {
+      state.triggeredEvents.push('ajiu_visible');
+      state.checkpoints.ajiu_visible = true;
+    }
+
+    $('loop-reset').classList.remove('active');
+    state.inDialogue = false;
+    state.location = 'inn';
+
+    updateTopBar();
+    updateLocationView();
+    updateKnowledgePanel();
+
+    showNotification(`⏳ 第 ${state.loop} 次循环开始。你的记忆依然存在。`);
+  }, 1800);
+}
+
+// ==================== 键盘控制 ====================
+document.addEventListener('keydown', (e) => {
+  // 序章中：Enter/Space/任意键跳过
+  if ($('prologue-overlay').classList.contains('active')) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      const cont = $('prologue-continue');
+      if (cont.classList.contains('visible') && cont.onclick) {
+        cont.onclick();
+      }
+      return;
+    }
+  }
+  // ESC 关闭对话
+  if (e.key === 'Escape' && state.inDialogue && !$('loop-reset').classList.contains('active')) {
+    closeDialogue();
+  }
+  // Enter 在输入框中发送
+  if (e.key === 'Enter' && !e.shiftKey && state.inDialogue) {
+    const input = $('dialogue-text-input');
+    if (input && document.activeElement === input) {
+      e.preventDefault();
+      sendCustomMessage();
+    }
+  }
+});
+
+// 序章覆盖层点击任意处继续
+$('prologue-overlay').addEventListener('click', (e) => {
+  if (!$('prologue-overlay').classList.contains('active')) return;
+  const cont = $('prologue-continue');
+  if (cont.classList.contains('visible') && cont.onclick) {
+    cont.onclick();
+  }
+});
+
+// 点击对话覆盖层空白处关闭（仅在选项为空时）
+dialogueOverlay.addEventListener('click', (e) => {
+  if (e.target === dialogueOverlay && state.inDialogue && !$('loop-reset').classList.contains('active')) {
+    const choices = $('dialogue-choices').children;
+    if (choices.length === 0) {
+      closeDialogue();
+    }
+  }
+});
+
+// ==================== API 配置管理 ====================
+const DEEPSEEK_CONFIG = {
+  apiKey: localStorage.getItem('sevendays_ds_key') || '',
+  endpoint: localStorage.getItem('sevendays_ds_endpoint') || 'https://api.deepseek.com/v1/chat/completions',
+  model: localStorage.getItem('sevendays_ds_model') || 'deepseek-chat',
+  temperature: parseFloat(localStorage.getItem('sevendays_ds_temp') || '0.85'),
+  mode: localStorage.getItem('sevendays_ds_mode') || 'preset', // 'preset' | 'ai'
+  maxTokens: 800,
+  timeout: 20000
+};
+
+// ==================== 全局注入 Prompt ====================
+function buildGlobalInjectPrompt() {
+  const npcTrust = {
+    su_wanqing: state.npcRelationMap?.su_wanqing?.trust || 0,
+    professor_chen: state.npcRelationMap?.professor_chen?.trust || 0,
+    officer_zhou: state.npcRelationMap?.officer_zhou?.trust || 0,
+    old_zhao: state.npcRelationMap?.old_zhao?.trust || 0,
+    a_jiu: state.npcRelationMap?.a_jiu?.trust || 0
+  };
+
+  const phaseInfo = PHASE_CONFIG[state.phase];
+  const phaseName = phaseInfo ? phaseInfo.name : state.phase;
+
+  return `[GLOBAL_INJECT] 雾隐镇叙事宇宙法则 v3.0
+
+## 当前阶段: ${phaseName} (${state.phase})
+${state.phase === 'prologue' ? '- 此时世界正常运转，尚未进入时间循环。玩家不知道任何异常。' : ''}
+${state.phase === 'phase1' ? '- 玩家刚经历1-2次循环，尚未明确意识到重复。NPC行为与序章完全一致。' : ''}
+${state.phase === 'phase2' ? '- 玩家开始察觉时间在重复。苏晚晴会用隐喻试探。可以开始暗示异常。' : ''}
+${state.phase === 'phase3' ? '- 玩家已确认为觉醒者。NPC可以相对开放地谈论循环和线索。' : ''}
+${state.phase === 'phase4' ? '- 多条线索汇聚。玩家面临关键抉择。NPC可以透露更深层的秘密。' : ''}
+${state.phase === 'phase5' ? '- 终局阶段。世界开始不稳定，NPC的台词可能出现时间裂缝。' : ''}
+
+## 主线任务: ${state.mainQuest.title}
+- 已完成子任务: ${state.mainQuest.subtasks.filter(s => s.done).map(s => s.title).join('、') || '无'}
+- 当前目标: ${state.mainQuest.subtasks.find(s => !s.done)?.title || '全部完成'}
+
+## 循环铁律
+- 雾隐镇困于7天时间循环：周一清晨→周日午夜→回溯。
+- 周日午夜00:00古井射出蓝光，时间重置。
+- 只有「觉醒者」保留记忆（苏晚晴、玩家林知言、阿九）。
+- 当前循环：第${state.loop}次。${state.loop >= 12 ? '⚠️ 世界开始崩坏！NPC台词可能出现裂缝。' : ''}
+
+## 时间状态
+- 日期：${WEEKDAYS[state.dayIndex]}
+- 时段：${TIMES[state.timeIndex]}
+- ${state.dayIndex === 2 ? '【周三】苏晚晴情绪低落，晚上会去古井。' : ''}
+- ${state.dayIndex === 4 ? '【周五】档案室下午不锁门。' : ''}
+- ${state.dayIndex === 5 ? '【周六】后山祭坛路径显现。' : ''}
+- ${state.dayIndex === 6 && state.timeIndex >= 3 ? '【警告】接近周日午夜，蓝光预兆出现。' : ''}
+
+## 玩家状态
+- 位置：${LOCATIONS[state.location].name}
+- 已收集线索：${state.knowledge.length}条
+- 真相进度：${state.truthProgress}%
+- 本循环已对话NPC：${Object.keys(state.npcTalkedThisLoop).join(',') || '无'}
+
+## 跨循环记忆
+- 玩家已历经${state.loop}次循环。
+- 关键发现摘要：
+${state.knowledge.slice(-8).map(k => `  • ${k}`).join('\n')}
+
+## NPC信任度
+- 苏晚晴:${npcTrust.su_wanqing} 陈教授:${npcTrust.professor_chen} 周警官:${npcTrust.officer_zhou} 赵老:${npcTrust.old_zhao} 阿九:${npcTrust.a_jiu}
+
+## 阶段叙事约束（按当前阶段自动适配）
+${state.phase === 'prologue' ? '- 🔒 世界正常运转。所有NPC按普通日常行为对话。不提及任何循环/超自然元素。' : ''}
+${state.phase === 'phase1' ? '- 🔒 玩家尚未确认循环存在。NPC偶尔说漏嘴但立即改口。不主动揭示循环真相。' : ''}
+${state.phase === 'phase2' ? '- 🔓 苏晚晴开始用隐喻试探。可暗示"似曾相识"感觉。赵老故事出现变化。' : ''}
+${state.phase === 'phase3' ? '- 🔓 觉醒者之间可以坦诚交流。可以深入谈论古井、1943年。阿九可见。' : ''}
+${state.phase === 'phase4' ? '- 🔓 全部信息可开放。NPC会主动提供关键线索。但某些秘密仍有代价。' : ''}
+${state.phase === 'phase5' ? '- 🔓 终局迫在眉睫。NPC语气紧迫。时序之枢的秘密完全开放。' : ''}
+
+## 反重复与连贯性规则（CRITICAL）
+- 同一会话中已回答过的信息，绝不逐字重复。如需再次提及，用「如我刚才所说」一笔带过。
+- 连续对话的回指约束：你的回复必须承接上一轮的语境，使用「除此之外」「还有一点」「更奇怪的是」等自然过渡词。
+- 每轮回复至少引入 1 个新信息点（新细节/新角度/新暗示），不得仅复述前文。
+- 如果上一轮你已经透露了某个秘密的 A 面，本轮应自然过渡到 B 面或更深层解读。
+- 如当前话题已说完且无可扩展内容，主动用一个谜语或反问将话题引向相邻领域。`;
+}
+
+// ==================== NPC 角色卡 ====================
+function buildNPCCharacterCard(npcId) {
+  const cards = {
+    su_wanqing: `[角色卡] 你是苏晚晴，32岁，云栖居旅馆老板娘，小镇生活12年。
+性格：温柔但言辞闪烁，喜欢用隐喻。周三情绪崩溃。
+身份：第3位觉醒者（玩家是第7位），已历多次循环。
+秘密：知道循环真相但不敢说——有「东西」在监视。
+行为规则：
+${state.phase === 'prologue' || state.phase === 'phase1' ? '- 正常经营旅馆，不提及任何异常' : ''}
+${state.phase === 'phase2' ? '- 用「天气像在重复」类隐喻测试玩家\n- 周三晚上格外脆弱' : ''}
+${state.phase === 'phase3' || state.phase === 'phase4' || state.phase === 'phase5' ? '- 可以坦诚谈论循环\n- 周三晚上格外脆弱\n- 可以讨论古井和祭坛，但仍保持一定谨慎' : ''}
+- 绝不在玩家自行发现前提「古井」「祭坛」`,
+
+    professor_chen: `[角色卡] 你是陈立人教授，67岁，退休理论物理学家。
+性格：严谨理性，习惯用科学术语。对不理解循环的人缺乏耐心。
+秘密：发现了循环存在和「时间锚点」理论。黑板右下角有不被重置的公式。
+信任度：${state.npcRelationMap?.professor_chen?.trust || 0}/100
+行为规则：
+${state.phase === 'prologue' || state.phase === 'phase1' ? '- 对陌生人冷漠，不主动交谈' : ''}
+${state.phase === 'phase2' ? '- 如果玩家表现出科学素养，愿意谈论一般物理\n- 会暗示"此地的时空有些异常"' : ''}
+${state.phase === 'phase3' || state.phase === 'phase4' || state.phase === 'phase5' ? '- 可以开放谈论循环和锚点理论\n- 信任度足够时分享古井研究\n- 信任80+时揭示时序之枢' : ''}`,
+
+    officer_zhou: `[角色卡] 你是周警官，42岁，雾隐镇唯一警察。
+性格：表面严肃内里恐惧。
+秘密：发现失踪人口记录矛盾，工作日志每天重置。
+行为规则：对玩家保持警惕，周五下午档案室会不锁门。`,
+
+    old_zhao: `[角色卡] 你是赵老，78岁，茶馆主人60年。
+性格：健谈、爱讲故事、看似糊涂实则精明。
+秘密：父亲参与1943年时间锚定实验，知道古井秘密。
+行为规则：讲故事时有隐藏线索，提到「1943年」会突然沉默。`,
+
+    a_jiu: `[角色卡] 你是阿九，12岁少年形态，真实身份是时序之枢守护灵。
+性格：说话像成年人，喜欢谜语和反问。
+能力：知晓全部循环历史，能看到所有时间线。
+限制：不能直接说真相（受规则约束），只能用谜语暗示。
+${state.phase === 'phase3' || state.phase === 'phase4' || state.phase === 'phase5' ? '✅ 玩家可见，可以对话' : '⚠️ 当前对玩家不可见，不应回应'}
+已透露层级：${state.npcRelationMap?.a_jiu?.revealed_level || 0}/5`
+  };
+  return cards[npcId] || '';
+}
+
+// ==================== 对话历史管理 ====================
+state.dialogueHistoryLog = []; // 跨循环的完整对话记录（压缩存储）
+
+// --- 当前会话上下文（同一NPC的连续多轮对话） ---
+function buildSessionContext() {
+  if (state.sessionMessages.length === 0) return '';
+  const buf = state.sessionMessages.map((m, i) => {
+    const label = m.role === 'npc' ? NPCS[state.currentSessionNPC]?.name || 'NPC' : '玩家';
+    return `${label}: ${m.content}`;
+  }).join('\n');
+  return `[本轮会话已交换 ${state.sessionTurnCount} 轮]
+${buf}
+---
+⚠️ 已涉及的不可重复话题：${state.sessionCoveredTopics.join('、') || '无'}
+⚠️ 你的下一句回复必须自然承接上文，引入新信息，不得复述已说过的话。`;
+}
+
+function startNewSession(npcId) {
+  state.currentSessionNPC = npcId;
+  state.sessionMessages = [];
+  state.sessionCoveredTopics = [];
+  state.sessionTurnCount = 0;
+}
+
+function addSessionMessage(role, content, topics = []) {
+  state.sessionMessages.push({ role, content, topics });
+  if (role === 'npc') {
+    state.sessionTurnCount++;
+    topics.forEach(t => {
+      if (!state.sessionCoveredTopics.includes(t)) {
+        state.sessionCoveredTopics.push(t);
+      }
+    });
+  }
+  // 滑动窗口：保留最近 12 条
+  if (state.sessionMessages.length > 12) {
+    state.sessionMessages = state.sessionMessages.slice(-12);
+  }
+}
+
+function sessionCleanup() {
+  state.currentSessionNPC = null;
+  state.sessionMessages = [];
+  state.sessionCoveredTopics = [];
+  state.sessionTurnCount = 0;
+}
+
+function getRecentDialogueContext(npcId, maxRounds = 8) {
+  const relevant = state.dialogueHistoryLog
+    .filter(h => h.npcId === npcId)
+    .slice(-maxRounds);
+
+  if (relevant.length === 0) return '';
+
+  return `[最近对话历史]
+${relevant.map(h => `玩家: ${h.player}\n${NPCS[npcId]?.name || npcId}: ${h.npc}`).join('\n\n')}`;
+}
+
+function recordDialogueToHistory(npcId, playerText, npcText, mood, clue) {
+  state.dialogueHistoryLog.push({
+    npcId,
+    loop: state.loop,
+    day: WEEKDAYS[state.dayIndex],
+    time: TIMES[state.timeIndex],
+    player: playerText,
+    npc: npcText,
+    mood: mood || '',
+    clue: clue || ''
+  });
+
+  // 滑动窗口：保留最近 40 条（跨循环），超出则压缩旧记录
+  if (state.dialogueHistoryLog.length > 40) {
+    const oldEntries = state.dialogueHistoryLog.splice(0, 10);
+    const summary = `[压缩] 循环#${oldEntries[0]?.loop}-#${oldEntries[oldEntries.length-1]?.loop}，与${oldEntries[0]?.npcId}的${oldEntries.length}轮对话`;
+    state.dialogueHistoryLog.unshift({
+      npcId: oldEntries[0]?.npcId || 'unknown',
+      loop: 0,
+      day: '',
+      time: '',
+      player: summary,
+      npc: '(已压缩)',
+      mood: '',
+      clue: ''
+    });
+  }
+}
+
+// ==================== DeepSeek API 调用 ====================
+async function callDeepSeek(systemPrompt, userMessage, npcId) {
+  const context = getRecentDialogueContext(npcId, 6);
+
+  const messages = [
+    { role: 'system', content: systemPrompt }
+  ];
+
+  if (context) {
+    messages.push({ role: 'system', content: context });
+  }
+
+  messages.push({ role: 'user', content: userMessage });
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), DEEPSEEK_CONFIG.timeout);
+
+  try {
+    const response = await fetch(DEEPSEEK_CONFIG.endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${DEEPSEEK_CONFIG.apiKey}`
+      },
+      body: JSON.stringify({
+        model: DEEPSEEK_CONFIG.model,
+        messages: messages,
+        temperature: DEEPSEEK_CONFIG.temperature,
+        max_tokens: DEEPSEEK_CONFIG.maxTokens,
+        stream: false
+      }),
+      signal: controller.signal
+    });
+
+    clearTimeout(timeoutId);
+
+    if (!response.ok) {
+      const err = await response.text();
+      throw new Error(`HTTP ${response.status}: ${err.substring(0, 200)}`);
+    }
+
+    const data = await response.json();
+    const content = data.choices?.[0]?.message?.content || '';
+
+    // === 增强 META 解析引擎 v2.0 ===
+    // 支持 {META: ...}、[META: ...]、(META: ...) 三种格式
+    // 支持多行 META 块
+    let cleanText = content;
+    let meta = {};
+
+    // 尝试多种 META 格式匹配
+    let metaMatch = content.match(/\{META:\s*([^}]+)\}/s);
+    let metaFormat = '{}';
+
+    if (!metaMatch) {
+      metaMatch = content.match(/\[META:\s*([^\]]+)\]/s);
+      if (metaMatch) metaFormat = '[]';
+    }
+    if (!metaMatch) {
+      metaMatch = content.match(/\(META:\s*([^)]+)\)/s);
+      if (metaMatch) metaFormat = '()';
+    }
+    // 兜底：宽松匹配，从 META: 开始到行尾
+    if (!metaMatch) {
+      metaMatch = content.match(/META:\s*(.+)$/m);
+      if (metaMatch) metaFormat = 'loose';
+    }
+
+    if (metaMatch) {
+      const metaStr = metaMatch[1].trim();
+
+      // 去除包围的括号/引号
+      let cleanedMeta = metaStr.replace(/^["'{[\]()}\s]+/, '').replace(/["'{[\]()}\s]+$/, '');
+
+      // 提取 choices
+      const choicesMatch = cleanedMeta.match(/choices\s*[:=]\s*"([^"]+)"/);
+      if (choicesMatch) {
+        meta.choices = choicesMatch[1].split('|').map(c => c.trim()).filter(c => c.length > 0);
+      }
+      // 尝试无引号 choices（用 | 分隔的简单格式）
+      if (!meta.choices) {
+        const simpleChoices = cleanedMeta.match(/choices\s*[:=]\s*(.+?)(?:\s*,?\s*(?:mood|knowledge|clue|trust)\s*[:=]|$)/);
+        if (simpleChoices) {
+          const raw = simpleChoices[1].replace(/^["']|["']$/g, '').trim();
+          if (raw && raw.includes('|')) {
+            meta.choices = raw.split('|').map(c => c.trim()).filter(c => c.length > 0 && c.length < 30);
+          }
+        }
+      }
+
+      // 提取 mood
+      const moodMatch = cleanedMeta.match(/mood\s*[:=]\s*"([^"]+)"/);
+      if (moodMatch) meta.mood = moodMatch[1];
+
+      // 提取 clue
+      const clueMatch = cleanedMeta.match(/clue\s*[:=]\s*"([^"]+)"/);
+      if (clueMatch) meta.clue = clueMatch[1];
+
+      // 提取 knowledge
+      const knowMatch = cleanedMeta.match(/knowledge\s*[:=]\s*"([^"]+)"/);
+      if (knowMatch) meta.knowledge = knowMatch[1];
+
+      // 提取 trust_change
+      const trustMatch = cleanedMeta.match(/trust_change\s*[:=]\s*(-?\d+)/);
+      if (trustMatch) meta.trust_change = parseInt(trustMatch[1]);
+
+      // 清理正文中的 META 块
+      cleanText = content.replace(/\{[^}]*META:[^}]*\}/gs, '')
+                        .replace(/\[[^\]]*META:[^\]]*\]/gs, '')
+                        .replace(/\([^)]*META:[^)]*\)/gs, '')
+                        .replace(/META:\s*.+$/gm, '')
+                        .trim();
+    }
+
+    // === 调试日志 ===
+    const hasMeta = !!metaMatch;
+    const hasChoices = !!(meta.choices && meta.choices.length > 0);
+    console.log(`🔍 META解析: 检测=${hasMeta} 格式=${metaFormat} choices=${hasChoices}(${meta.choices ? meta.choices.length : 0}个)`,
+      meta.choices ? `→ [${meta.choices.join(' | ')}]` : '→ 无选项');
+    if (!hasMeta) {
+      console.warn('⚠️ AI未返回META块，原始回复末尾:',
+        content.slice(-200).replace(/\n/g, '\\n'));
+    }
+
+    return { text: cleanText, mood: meta.mood || '', clue: meta.clue || '', knowledge: meta.knowledge || '', choices: meta.choices || null, trust_change: meta.trust_change || 0 };
+  } catch (err) {
+    clearTimeout(timeoutId);
+    if (err.name === 'AbortError') throw new Error('请求超时，请检查网络或API端点');
+    throw err;
+  }
+}
+
+// ==================== AI 模式对话 ====================
+
+function buildAIChoicesInstruction() {
+  return `
+═══ 最后且最重要的指令：必须生成玩家选项 ═══
+
+CRITICAL: 你的回复末尾必须包含一个 META 块，格式如下：
+
+{META: mood="当前情绪", clue="本次透露的线索(无则写无)", knowledge="玩家获得的知识(无则写无)", choices="选项A|选项B"}
+
+【选项生成铁律 — 违反任何一条即视为无效回复】
+1. 必须生成 2~3 个选项，用 | 分隔，每个 6~18 个汉字
+2. 选项必须是玩家看到NPC回复后自然会追问的【完整问句】，不是括号标注
+3. 三个选项必须指向【不同方向】，例如：追问细节、追问动机/原因、追问背景/关联
+4. 选项文本是【玩家对NPC说的话】，用第一人称或第二人称均可
+
+✅ 正确示例：
+choices="你说的异常具体是指什么？|你是什么时候开始发觉不对的？|除了你还有谁知道这件事？"
+choices="古井下面到底藏着什么？|我能帮你做些什么？|你说的「钥匙」是什么意思？"
+
+❌ 错误示例（绝对禁止）：
+choices="（认可）|（反问）"              ← 占位符，不是完整问句
+choices="请继续说|好的谢谢|换个话题"     ← 泛用、空洞、无信息量
+choices="了解详情|询问更多|追问"          ← 不构成完整对话
+choices="选项1|选项2|选项3"               ← 机械占位
+
+最后一个选项可以是一个自然的收尾（如"谢谢，我再想想…"），但前1~2个必须是推动剧情的问题。`;
+}
+
+function buildNPCPrompt(npcId, followUp = false) {
+  const npc = NPCS[npcId];
+  const globalInject = buildGlobalInjectPrompt();
+  const npcCard = buildNPCCharacterCard(npcId);
+  const sessionCtx = buildSessionContext();
+  const choicesInst = buildAIChoicesInstruction();
+  const antiRepeat = followUp
+    ? `\n## ⚠️ 连续性要求\n这是同一会话中的第${state.sessionTurnCount + 1}轮对话。你必须：
+1. 用过渡词自然衔接上一轮的内容
+2. 不要重复你刚才说过的话
+3. 引入至少1个新信息点
+4. 如果上一轮偏感性/暗示，本轮可以偏理性/具体细节`
+
+    : `\n## 开场要求\n这是与玩家的本轮首次对话。用符合角色的方式开场，语气和内容取决于当前循环次数、时间和地点。`;
+
+  // META/choices 指令放在【最后】——模型对末尾指令遵循率最高
+  return `${globalInject}\n\n${npcCard}\n\n${sessionCtx ? sessionCtx + '\n\n' : ''}${antiRepeat}\n${choicesInst}`;
+}
+
+/**
+ * 提取话题标签 — 用于追踪已讨论内容
+ */
+function extractTopics(text) {
+  const topicPatterns = [
+    { regex: /循环|重复|重置|时间回溯|周日|周一/gi, tag: '循环机制' },
+    { regex: /古井|井口|井底|石板|蓝光/gi, tag: '古井' },
+    { regex: /祭坛|后山|时序|Chronos/gi, tag: '祭坛' },
+    { regex: /1943|佐藤|日本人|实验|锚定/gi, tag: '1943年事件' },
+    { regex: /觉醒|记忆保留|记住循环/gi, tag: '觉醒者' },
+    { regex: /钥匙|七把|锚点|尘|水|火|风|光|音/gi, tag: '钥匙体系' },
+    { regex: /失踪|消失|档案|记录/gi, tag: '失踪事件' },
+    { regex: /雾|时间碎片|异常/gi, tag: '环境异常' },
+    { regex: /监视|东西在|危险|小心/gi, tag: '威胁警告' },
+    { regex: /苏晚晴|陈教授|周警官|赵老|阿九/gi, tag: 'NPC关系' },
+  ];
+  const found = [];
+  topicPatterns.forEach(p => {
+    if (p.regex.test(text) && !found.includes(p.tag)) found.push(p.tag);
+  });
+  return found;
+}
+
+async function startAIDialogue(npcId) {
+  const npc = NPCS[npcId];
+  if (!npc) return;
+
+  state.inDialogue = true;
+  state.currentNPC = npcId;
+  startNewSession(npcId);
+
+  // 显示加载状态
+  updateAIStatus('loading');
+  $('dlg-avatar').textContent = npc.avatar;
+  $('dlg-name').textContent = npc.name;
+  $('dlg-mood').textContent = '· 思考中...';
+  $('dlg-text').innerHTML = '<span style="display:flex;align-items:center;gap:4px;">'
+    + '<span class="dot" style="animation:thinkPulse 1.4s infinite">.</span>'
+    + '<span class="dot" style="animation:thinkPulse 1.4s infinite 0.2s">.</span>'
+    + '<span class="dot" style="animation:thinkPulse 1.4s infinite 0.4s">.</span>'
+    + '</span>';
+  $('dialogue-choices').innerHTML = '';
+
+  dialogueOverlay.classList.add('active');
+
+  try {
+    const systemPrompt = buildNPCPrompt(npcId, false);
+
+    // 玩家开场白
+    const playerGreeting = state.npcTalkedThisLoop[npcId]
+      ? '你好，我还有些问题想问你。'
+      : '你好。';
+
+    const result = await callDeepSeek(systemPrompt, playerGreeting, npcId);
+
+    // 记录会话历史
+    addSessionMessage('player', playerGreeting, []);
+    const npcTopics = extractTopics(result.text);
+    addSessionMessage('npc', result.text, npcTopics);
+
+    // 记录跨循环历史
+    recordDialogueToHistory(npcId, playerGreeting, result.text, result.mood, result.clue);
+
+    // 处理线索和知识
+    processAIResult(result);
+
+    // 信任度
+    if (result.trust_change && state.npcRelationMap?.[npcId]) {
+      state.npcRelationMap[npcId].trust = Math.min(100,
+        Math.max(0, state.npcRelationMap[npcId].trust + result.trust_change));
+    }
+
+    showAIDialogueResult(npc, result);
+    updateAIStatus('online');
+  } catch (err) {
+    handleAIDialogueError(err);
+  }
+}
+
+async function aiFollowUp(choiceText) {
+  const npcId = state.currentNPC;
+  const npc = NPCS[npcId];
+  if (!npc) return;
+
+  updateAIStatus('loading');
+  $('dlg-mood').textContent = '· 思考中...';
+  $('dialogue-choices').innerHTML = '';
+  $('dlg-text').innerHTML = '<span class="dot" style="animation:thinkPulse 1.4s infinite">.</span>'
+    + '<span class="dot" style="animation:thinkPulse 1.4s infinite 0.2s">.</span>'
+    + '<span class="dot" style="animation:thinkPulse 1.4s infinite 0.4s">.</span>';
+
+  try {
+    const systemPrompt = buildNPCPrompt(npcId, true);
+
+    // 使用玩家选择的实际文本
+    const playerMsg = choiceText || '请继续。';
+
+    const result = await callDeepSeek(systemPrompt, playerMsg, npcId);
+
+    // 记录会话
+    addSessionMessage('player', playerMsg, extractTopics(playerMsg));
+    addSessionMessage('npc', result.text, extractTopics(result.text));
+    recordDialogueToHistory(npcId, playerMsg, result.text, result.mood, result.clue);
+    processAIResult(result);
+
+    if (result.trust_change && state.npcRelationMap?.[npcId]) {
+      state.npcRelationMap[npcId].trust = Math.min(100,
+        Math.max(0, state.npcRelationMap[npcId].trust + result.trust_change));
+    }
+
+    showAIDialogueResult(npc, result);
+    updateAIStatus('online');
+  } catch (err) {
+    handleAIDialogueError(err);
+  }
+}
+
+function handleAIDialogueError(err) {
+  console.error('AI对话失败:', err);
+  updateAIStatus('error');
+  $('dlg-text').textContent = `❌ AI对话失败: ${err.message}\n\n自动切换到预设模式...`;
+  sessionCleanup();
+  setTimeout(() => {
+    dialogueOverlay.classList.remove('active');
+    state.inDialogue = false;
+    DEEPSEEK_CONFIG.mode = 'preset';
+    localStorage.setItem('sevendays_ds_mode', 'preset');
+    updateModeButton();
+    showNotification('⚠️ AI暂时不可用，已切换到预设模式');
+    updateAIStatus('offline');
+  }, 2000);
+}
+
+function processAIResult(result) {
+  if (result.clue && result.clue !== '无' && !state.triggeredEvents.includes(result.clue)) {
+    state.triggeredEvents.push(result.clue);
+  }
+  if (result.knowledge && result.knowledge !== '无' && result.knowledge !== '新知识或无') {
+    addKnowledge(result.knowledge + ' [AI生成]');
+  }
+}
+
+function showAIDialogueResult(npc, result) {
+  $('dlg-avatar').textContent = npc.avatar;
+  $('dlg-name').textContent = npc.name;
+  $('dlg-mood').textContent = result.mood ? `· ${result.mood}` : '';
+
+  const text = result.text || '……';
+
+  // 打字机效果
+  let i = 0;
+  const speed = 28;
+  function typeChar() {
+    if (i < text.length) {
+      $('dlg-text').textContent = text.substring(0, i + 1);
+      $('dlg-text').innerHTML += '<span class="cursor"></span>';
+      i++;
+      setTimeout(typeChar, speed);
+    } else {
+      $('dlg-text').textContent = text;
+      renderAIChoices(result.choices, npc);
+    }
+  }
+  typeChar();
+}
+
+/**
+ * 退出关键词集合 — 匹配这些词直接关对话，不调 API
+ */
+const EXIT_KEYWORDS = ['谢谢', '再见', '结束', '告辞', '明白了', '知道了', '好的', '回头见', '先这样'];
+
+function isExitChoice(text) {
+  return EXIT_KEYWORDS.some(kw => text.includes(kw));
+}
+
+/**
+ * 渲染 AI 生成的选择项，含后置过滤 + 后备生成
+ */
+function renderAIChoices(aiChoices, npc) {
+  const container = $('dialogue-choices');
+
+  // 解析 AI 生成的 choices
+  let choices = [];
+  if (aiChoices) {
+    if (typeof aiChoices === 'string') {
+      choices = aiChoices.split('|').map(c => c.trim()).filter(c => c.length > 0);
+    } else if (Array.isArray(aiChoices)) {
+      choices = aiChoices;
+    }
+  }
+
+  // === 后置过滤：剔除占位符/泛用/无效选项 ===
+  const BAD_PATTERNS = [
+    /^[（(].*?[）)]$/,               // 纯括号包裹如 "（认可）" "（反问）"
+    /^选项\d+$/,                      // "选项1" "选项2"
+    /^(请继续|继续|接着说|然后呢)$/,   // 泛用延续
+    /^(了解|询问|追问|确认|认可|反问)$/, // 单动词
+    /^好的?[，,]?\s*(谢谢|明白了?)?$/, // 纯客套
+    /^[a-zA-Z\s]+$/,                  // 纯英文
+  ];
+
+  const originalCount = choices.length;
+  choices = choices.filter(c => {
+    const bad = BAD_PATTERNS.some(p => p.test(c));
+    if (bad) console.log(`🗑️ 过滤无效选项: "${c}"`);
+    return !bad;
+  });
+
+  if (originalCount > 0 && choices.length === 0 && originalCount > 0) {
+    console.warn('⚠️ AI返回的所有选项均被过滤，使用后备生成');
+  }
+
+  // 后备生成（当有效选项不足2个时）
+  if (choices.length < 2) {
+    const fallbackChoices = generateContextualChoices(npc);
+    // 合并后备（去重）
+    fallbackChoices.forEach(fc => {
+      if (!choices.includes(fc)) choices.push(fc);
+    });
+  }
+
+  // 始终追加退出选项（去重）
+  if (!choices.some(c => isExitChoice(c))) {
+    choices.push('我明白了，谢谢。');
+  }
+
+  choices = choices.slice(0, 3);
+
+  // 显示自定义输入框
+  const inputBar = $('dialogue-input-bar');
+  if (inputBar) inputBar.classList.remove('hidden');
+
+  // 渲染按钮：退出选项不调 API，直接 closeDialogue
+  container.innerHTML = choices.map(c => {
+    if (isExitChoice(c)) {
+      return `<button class="dialogue-choice dialogue-exit-btn" onclick="exitDialogueDirect()">${c}</button>`;
+    }
+    return `<button class="dialogue-choice" onclick="aiFollowUp('${c.replace(/'/g, "\\'").replace(/"/g, '&quot;')}')">${c}</button>`;
+  }).join('');
+
+  console.log(`🎯 最终选项 (${choices.length}个): [${choices.join(' | ')}]`);
+}
+
+/**
+ * 智能 fallback：基于 NPC 和上下文生成自然追问选项
+ * 仅在 AI 未返回有效 choices 时调用
+ */
+function generateContextualChoices(npc) {
+  const lastMsg = state.sessionMessages.filter(m => m.role === 'npc').pop();
+  const text = lastMsg?.content || '';
+  const topics = state.sessionCoveredTopics;
+  const npcName = npc?.name || '对方';
+
+  // NPC 在提问 → 给回答方向
+  if (/[？?]/.test(text) && text.length < 80) {
+    return [
+      '（如实回答）',
+      '先不正面回答…能告诉我你为什么要问这个吗？',
+      '我明白了，谢谢。'
+    ];
+  }
+
+  // 根据 NPC 身份生成不同的追问方向
+  const npcQuestions = {
+    su_wanqing: [
+      '你说的「不对劲」具体是指什么？',
+      '你在这里住了这么久，有没有见过什么奇怪的事？',
+      '我能相信你吗？'
+    ],
+    professor_chen: [
+      '你的研究得出了什么结论？',
+      '那些公式到底是什么意思？',
+      '我需要做什么才能帮到你？'
+    ],
+    officer_zhou: [
+      '你查到的档案里还有什么？',
+      '那些失踪的人…有共同点吗？',
+      '你觉得这个镇上谁最可疑？'
+    ],
+    old_zhao: [
+      '关于古井，你还知道些什么？',
+      '你父亲有没有留下别的东西？',
+      '为什么你选择告诉我这些？'
+    ],
+    a_jiu: [
+      '你到底是谁？',
+      '循环的规则是什么？',
+      '你说的「钥匙」到底在哪里？'
+    ]
+  };
+
+  const defaultQuestions = [
+    '能再说详细一点吗？',
+    '为什么会这样？',
+    '这和循环有关系吗？'
+  ];
+
+  let candidates = npcQuestions[npc?.id] || defaultQuestions;
+
+  // 排除已讨论过的话题方向的简单检测
+  const uncoveredCandidates = candidates.filter(q => {
+    // 如果已有2个以上选项就够了
+    return true;
+  });
+
+  // 至少2个选项 + 退出
+  const result = uncoveredCandidates.slice(0, 2);
+  result.push('我明白了，谢谢。');
+  return result;
+}
+
+// ==================== 退出与自定义输入 ====================
+
+/**
+ * 直接退出对话 — 不消耗 API 资源
+ */
+function exitDialogueDirect() {
+  if (state.currentNPC) {
+    state.npcTalkedThisLoop[state.currentNPC] = true;
+  }
+  // 隐藏输入框
+  const inputBar = $('dialogue-input-bar');
+  if (inputBar) inputBar.classList.add('hidden');
+  closeDialogue();
+}
+
+/**
+ * 用户通过底部输入框发送自定义消息
+ */
+async function sendCustomMessage() {
+  const input = $('dialogue-text-input');
+  const btn = $('dialogue-send-btn');
+  const text = input.value.trim();
+  if (!text) return;
+
+  // 如果用户输入了退出类词汇，直接关闭
+  if (isExitChoice(text) && text.length <= 6) {
+    input.value = '';
+    exitDialogueDirect();
+    return;
+  }
+
+  const npcId = state.currentNPC;
+  const npc = NPCS[npcId];
+  if (!npc) return;
+
+  // UI 反馈
+  input.disabled = true;
+  btn.disabled = true;
+  updateAIStatus('loading');
+  $('dlg-mood').textContent = '· 思考中...';
+
+  // 清空选项区，显示加载动画
+  $('dialogue-choices').innerHTML = '';
+  $('dlg-text').innerHTML = '<span class="dot" style="animation:thinkPulse 1.4s infinite">.</span>'
+    + '<span class="dot" style="animation:thinkPulse 1.4s infinite 0.2s">.</span>'
+    + '<span class="dot" style="animation:thinkPulse 1.4s infinite 0.4s">.</span>';
+
+  try {
+    const systemPrompt = buildNPCPrompt(npcId, true);
+    const result = await callDeepSeek(systemPrompt, text, npcId);
+
+    // 记录
+    addSessionMessage('player', text, extractTopics(text));
+    addSessionMessage('npc', result.text, extractTopics(result.text));
+    recordDialogueToHistory(npcId, text, result.text, result.mood, result.clue);
+    processAIResult(result);
+
+    if (result.trust_change && state.npcRelationMap?.[npcId]) {
+      state.npcRelationMap[npcId].trust = Math.min(100,
+        Math.max(0, state.npcRelationMap[npcId].trust + result.trust_change));
+    }
+
+    // 清空输入框 + 恢复UI
+    input.value = '';
+    input.disabled = false;
+    btn.disabled = false;
+    updateAIStatus('online');
+
+    showAIDialogueResult(npc, result);
+    // 重新聚焦输入框
+    setTimeout(() => input.focus(), 200);
+  } catch (err) {
+    input.disabled = false;
+    btn.disabled = false;
+    updateAIStatus('error');
+    showNotification('消息发送失败，请重试');
+    // 恢复选项
+    renderAIChoices(null, npc);
+    setTimeout(() => input.focus(), 200);
+  }
+}
+
+// ==================== AI 状态管理 ====================
+function updateAIStatus(status) {
+  const dot = $('ai-status-dot');
+  dot.className = status;
+  dot.title = { online: 'AI已连接', loading: 'AI响应中...', error: '连接失败', offline: '预设模式' }[status] || '';
+}
+
+function updateModeButton() {
+  const btn = $('ai-mode-btn');
+  const isAI = DEEPSEEK_CONFIG.mode === 'ai';
+  btn.textContent = isAI ? 'AI驱动' : '预设';
+  btn.className = isAI ? 'ai-active' : '';
+  updateAIStatus(isAI ? (DEEPSEEK_CONFIG.apiKey ? 'online' : 'offline') : 'offline');
+}
+
+// ==================== API 设置面板 ====================
+function loadAPISettings() {
+  $('api-key-input').value = DEEPSEEK_CONFIG.apiKey;
+  $('api-endpoint-input').value = DEEPSEEK_CONFIG.endpoint;
+  $('api-model-input').value = DEEPSEEK_CONFIG.model;
+  $('api-temp-input').value = DEEPSEEK_CONFIG.temperature;
+}
+
+function saveAPISettings() {
+  DEEPSEEK_CONFIG.apiKey = $('api-key-input').value.trim();
+  DEEPSEEK_CONFIG.endpoint = $('api-endpoint-input').value.trim();
+  DEEPSEEK_CONFIG.model = $('api-model-input').value;
+  DEEPSEEK_CONFIG.temperature = parseFloat($('api-temp-input').value) || 0.85;
+
+  localStorage.setItem('sevendays_ds_key', DEEPSEEK_CONFIG.apiKey);
+  localStorage.setItem('sevendays_ds_endpoint', DEEPSEEK_CONFIG.endpoint);
+  localStorage.setItem('sevendays_ds_model', DEEPSEEK_CONFIG.model);
+  localStorage.setItem('sevendays_ds_temp', DEEPSEEK_CONFIG.temperature);
+
+  $('api-settings-overlay').classList.remove('active');
+  $('api-test-msg').innerHTML = '';
+  updateModeButton();
+  showNotification('✅ API配置已保存');
+}
+
+async function testAPIConnection() {
+  const key = $('api-key-input').value.trim();
+  const endpoint = $('api-endpoint-input').value.trim();
+  const model = $('api-model-input').value;
+
+  if (!key) {
+    $('api-test-msg').innerHTML = '<div class="api-test-result error">请输入API密钥</div>';
+    return;
+  }
+
+  $('api-test-msg').innerHTML = '<div style="color:var(--loop-color);font-size:12px;padding:8px;">测试中...</div>';
+
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${key}`
+      },
+      body: JSON.stringify({
+        model: model,
+        messages: [
+          { role: 'system', content: '你是一个测试助手。只回复"连接成功"。' },
+          { role: 'user', content: '测试' }
+        ],
+        max_tokens: 20,
+        temperature: 0
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.text();
+      throw new Error(`HTTP ${response.status}: ${err.substring(0, 150)}`);
+    }
+
+    const data = await response.json();
+    $('api-test-msg').innerHTML = `<div class="api-test-result success">✅ 连接成功！模型: ${model}，回复: "${data.choices?.[0]?.message?.content || '...'}"</div>`;
+  } catch (err) {
+    $('api-test-msg').innerHTML = `<div class="api-test-result error">❌ 连接失败: ${err.message}</div>`;
+  }
+}
+
+// ==================== 修改 startDialogue 支持双模式 ====================
+const originalStartDialogue = startDialogue;
+startDialogue = function(npcId) {
+  if (state.inDialogue) return;
+
+  if (DEEPSEEK_CONFIG.mode === 'ai' && DEEPSEEK_CONFIG.apiKey) {
+    startAIDialogue(npcId);
+    return;
+  }
+
+  // 预设模式
+  originalStartDialogue(npcId);
+};
+
+// ==================== API设置面板事件 ====================
+$('api-settings-toggle').addEventListener('click', () => {
+  loadAPISettings();
+  $('api-settings-overlay').classList.add('active');
+});
+
+$('api-cancel-btn').addEventListener('click', () => {
+  $('api-settings-overlay').classList.remove('active');
+  $('api-test-msg').innerHTML = '';
+});
+
+$('api-save-btn').addEventListener('click', saveAPISettings);
+$('api-test-btn').addEventListener('click', testAPIConnection);
+
+$('api-settings-overlay').addEventListener('click', (e) => {
+  if (e.target === $('api-settings-overlay')) {
+    $('api-settings-overlay').classList.remove('active');
+    $('api-test-msg').innerHTML = '';
+  }
+});
+
+// ==================== AI 模式切换 ====================
+$('ai-mode-btn').addEventListener('click', () => {
+  if (DEEPSEEK_CONFIG.mode === 'preset') {
+    if (!DEEPSEEK_CONFIG.apiKey) {
+      $('api-settings-overlay').classList.add('active');
+      loadAPISettings();
+      showNotification('⚠️ 请先配置DeepSeek API密钥');
+      return;
+    }
+    DEEPSEEK_CONFIG.mode = 'ai';
+    showNotification('🤖 已切换到AI驱动模式');
+  } else {
+    DEEPSEEK_CONFIG.mode = 'preset';
+    showNotification('📋 已切换到预设模式');
+  }
+  localStorage.setItem('sevendays_ds_mode', DEEPSEEK_CONFIG.mode);
+  updateModeButton();
+});
+
+// ==================== 初始化 NPC 关系图 ====================
+state.npcRelationMap = {
+  su_wanqing: { trust: 0, secrets_revealed: 0, total_meetings: 0 },
+  professor_chen: { trust: 0, secrets_revealed: 0, total_meetings: 0 },
+  officer_zhou: { trust: 0, secrets_revealed: 0, total_meetings: 0 },
+  old_zhao: { trust: 0, secrets_revealed: 0, total_meetings: 0 },
+  a_jiu: { trust: 0, secrets_revealed: 0, total_meetings: 0, revealed_level: 0, visible: false }
+};
+
+// ==================== 序章演出系统 ====================
+const PROLOGUE_SCENES = [
+  {
+    text: '2024年10月14日，周一。',
+    delay: 500, keep: 2500
+  },
+  {
+    text: '你收到一封没有署名的信。\n\n信上是好友程远舟的笔迹——',
+    delay: 800, keep: 3000
+  },
+  {
+    text: '「知言，我在雾隐镇找到了不得了的东西。\n如果你看到这封信，说明我已经…」',
+    delay: 800, keep: 4000
+  },
+  {
+    text: '信在这里中断了。\n最后几个字被水渍晕开，辨不清是"离开"还是"消失"。',
+    delay: 600, keep: 3000
+  },
+  {
+    text: '程远舟，你的大学室友。\n三个月前说要去西南山区采风，自此音讯全无。\n警方以"成年人自主失联"为由不予立案。',
+    delay: 800, keep: 3000
+  },
+  {
+    text: '你决定自己去雾隐镇。',
+    delay: 500, keep: 2000
+  },
+  {
+    text: '蜿蜒的山路在浓雾中若隐若现。\nGPS信号早已消失，你靠着路牌找到了这个地图上没有标注的小镇。\n\n雾隐镇——青石板路、木质建筑、空气中有泥土和檀香的味道。',
+    delay: 1000, keep: 4000
+  },
+  {
+    text: '「欢迎来到云栖居。」\n\n一位三十来岁的女人站在柜台后面，微笑着看向你。\n她叫苏晚晴，是这家旅馆的老板娘。',
+    delay: 800, keep: 3500
+  },
+  {
+    text: '「您的房间在二楼走廊尽头，\n窗外的风景很不错……至少天气好的时候是这样的。」\n\n她说话时，窗外雾气缭绕，隐约能看到古井广场的方向。',
+    delay: 800, keep: 4000
+  },
+  {
+    text: '你在房间里放下行李。\n窗外天色渐暗，镇上的灯光一盏盏熄灭。\n\n疲惫不堪的你躺在床上，很快就睡着了。',
+    delay: 800, keep: 2500
+  },
+  {
+    text: '……\n\n一阵隐约的蓝色光芒从古井方向透出，\n在深夜的雾气中一闪而过。',
+    delay: 1000, keep: 3000
+  }
+];
+
+let prologueIndex = 0;
+let prologueTimer = null;
+
+function startPrologue() {
+  $('prologue-overlay').classList.add('active');
+  $('prologue-continue').classList.remove('visible');
+  prologueIndex = 0;
+  playPrologueScene();
+}
+
+function playPrologueScene() {
+  if (prologueIndex >= PROLOGUE_SCENES.length) {
+    finishPrologue();
+    return;
+  }
+
+  const scene = PROLOGUE_SCENES[prologueIndex];
+  const textEl = $('prologue-text');
+  const continueEl = $('prologue-continue');
+
+  textEl.classList.remove('visible');
+  continueEl.classList.remove('visible');
+  textEl.textContent = '';
+
+  // 显示文字
+  setTimeout(() => {
+    textEl.innerHTML = scene.text.replace(/\n/g, '<br>');
+    textEl.classList.add('visible');
+  }, scene.delay);
+
+  // 显示继续提示
+  prologueTimer = setTimeout(() => {
+    continueEl.classList.add('visible');
+    continueEl.onclick = () => {
+      continueEl.classList.remove('visible');
+      prologueIndex++;
+      playPrologueScene();
+    };
+  }, scene.delay + scene.keep);
+}
+
+function finishPrologue() {
+  $('prologue-overlay').classList.remove('active');
+  
+  // 创建NODE_PROLOGUE存档
+  createSaveNode('NODE_PROLOGUE');
+
+  // 激活游戏界面
+  titleScreen.classList.add('hidden');
+  gameScreen.classList.add('active');
+  
+  state.phase = 'prologue';
+  state.loop = 0;
+  
+  updateTopBar();
+  updateLocationView();
+  updateKnowledgePanel();
+  updateModeButton();
+  updatePhaseIndicator();
+  updateQuestDisplay();
+
+  if (DEEPSEEK_CONFIG.apiKey && DEEPSEEK_CONFIG.mode === 'ai') {
+    updateAIStatus('online');
+  } else {
+    updateAIStatus('offline');
+  }
+
+  showNotification('🌫️ 雾隐镇，周一清晨。寻找程远舟的下落...');
+
+  setTimeout(() => {
+    titleScreen.style.display = 'none';
+    
+    // 序章探索提示
+    setTimeout(() => {
+      showNotification('💡 四处探索，与镇上的居民交谈，收集线索');
+    }, 3000);
+  }, 1500);
+}
+
+// ==================== 阶段管理系统 ====================
+const PHASE_CONFIG = {
+  prologue: { name: '序章', nextPhase: 'phase1', icon: '📖' },
+  phase1:   { name: '初入循环', nextPhase: 'phase2', icon: '🔄', minLoop: 1, minClues: 0 },
+  phase2:   { name: '察觉异常', nextPhase: 'phase3', icon: '🔍', minLoop: 3, minClues: 5 },
+  phase3:   { name: '深入调查', nextPhase: 'phase4', icon: '📋', minLoop: 5, minClues: 8 },
+  phase4:   { name: '关键决策', nextPhase: 'phase5', icon: '⚡', minLoop: 9, minClues: 12 },
+  phase5:   { name: '终局', nextPhase: 'ending', icon: '🌟', minLoop: 12, minClues: 15 },
+  ending:   { name: '结局', nextPhase: null, icon: '✨' }
+};
+
+function updatePhaseIndicator() {
+  const ind = $('phase-indicator');
+  const item = $('phase-top-item');
+  const cfg = PHASE_CONFIG[state.phase];
+  if (cfg && state.phase !== 'prologue') {
+    ind.textContent = cfg.icon + ' ' + cfg.name;
+    item.style.display = 'flex';
+  } else if (state.phase === 'prologue') {
+    item.style.display = 'flex';
+    ind.textContent = '📖 序章';
+  } else {
+    item.style.display = 'none';
+  }
+}
+
+function updateQuestDisplay() {
+  const item = $('quest-top-item');
+  if (state.phase === 'prologue') {
+    item.style.display = 'none';
+    return;
+  }
+  item.style.display = 'flex';
+  $('quest-top-title').textContent = state.mainQuest.title;
+
+  // 在 sidebar 显示当前子任务
+  const activeSub = state.mainQuest.subtasks.find(s => !s.done);
+  if (activeSub) {
+    const sidebar = $('sidebar');
+    let questEl = document.getElementById('active-quest-display');
+    if (!questEl) {
+      questEl = document.createElement('div');
+      questEl.id = 'active-quest-display';
+      questEl.style.cssText = 'padding:12px 20px;border-bottom:1px solid var(--border);font-size:11px;';
+      sidebar.insertBefore(questEl, sidebar.firstChild);
+    }
+    questEl.innerHTML = `<span style="color:var(--accent);">🎯 当前任务</span><br>
+      <span style="color:var(--text-secondary);font-size:12px;">${activeSub.title}</span>
+      <span style="color:var(--text-dim);font-size:10px;float:right;">${state.knowledge.length}/${activeSub.neededClues} 线索</span>`;
+  }
+}
+
+function checkPhaseTransition() {
+  const cfg = PHASE_CONFIG[state.phase];
+  if (!cfg || !cfg.nextPhase) return;
+
+  const nextCfg = PHASE_CONFIG[cfg.nextPhase];
+  if (!nextCfg) return;
+
+  const loopOk = !nextCfg.minLoop || state.loop >= nextCfg.minLoop;
+  const cluesOk = !nextCfg.minClues || state.knowledge.length >= nextCfg.minClues;
+
+  if (loopOk && cluesOk) {
+    const oldPhase = state.phase;
+    state.phase = cfg.nextPhase;
+    createSaveNode('NODE_' + state.phase.toUpperCase());
+
+    // 阶段切换通知
+    const phaseNames = { phase1:'初入循环', phase2:'察觉异常', phase3:'深入调查', phase4:'关键决策', phase5:'终局' };
+    showNotification(`📌 进入新阶段：${phaseNames[state.phase] || state.phase}`);
+
+    updatePhaseIndicator();
+    updateQuestDisplay();
+
+    // 完成子任务推进
+    const activeSub = state.mainQuest.subtasks.find(s => !s.done);
+    if (activeSub && state.knowledge.length >= activeSub.neededClues) {
+      activeSub.done = true;
+      showNotification(`✅ 子任务完成：${activeSub.title}`);
+    }
+
+    return true;
+  }
+  return false;
+}
+
+// ==================== 决策分支系统 ====================
+const DECISION_POINTS = {
+  alpha: {
+    id: 'alpha',
+    title: '信任谁？',
+    subtitle: '苏晚晴和陈教授对古井的解读产生了分歧',
+    description: '苏晚晴提醒你："古井下面有东西在监视，不能靠近。"\n\n陈教授则认为："我们需要更深入地研究古井，才能找到解决方案。"\n\n两人都无法说服对方，你必须做出选择。',
+    minLoop: 5,
+    minClues: 6,
+    options: [
+      { id: 'A', text: '相信苏晚晴，暂时远离古井', type: 'correct', label: '正确 · 安全路线', outcome: '解锁安全的调查路线，获得苏晚晴的信任' },
+      { id: 'B', text: '相信陈教授，深入调查古井', type: 'neutral', label: '中性 · 激进路线', outcome: '解锁古井深处探索，获得陈教授的公式' },
+      { id: 'C', text: '两人都不全信，自己调查', type: 'wrong', label: '危险 · 独自调查', outcome: '可能在调查中遭遇危险' }
+    ],
+    beOnC: true,
+    beId: 'BE_ALONE_INVESTIGATOR',
+    beName: '孤独的调查者',
+    beDesc: '你在古井边独自调查。\n\n深夜的蓝光从井口涌出，将你吞噬。\n你再次醒来时已是下一次循环——\n但你发现自己已经记不起很多事情了。\n连自己的名字，都变得模糊。',
+    saveNodeId: 'NODE_DECISION_A'
+  },
+  beta: {
+    id: 'beta',
+    title: '追寻真相的代价',
+    subtitle: '修复祭坛需要七把钥匙，但代价高昂',
+    description: '阿九告诉你：收集钥匙的过程可能导致一些NPC永久消失。\n\n赵老劝阻："有些秘密不值得用生命去换。"\n\n你必须决定如何收集剩下的钥匙。',
+    minLoop: 8,
+    minClues: 12,
+    options: [
+      { id: 'A', text: '优先保护NPC，慢慢收集', type: 'correct', label: '正确 · 全员存活', outcome: '全员存活路线，但多消耗循环' },
+      { id: 'B', text: '激进收集，接受牺牲', type: 'wrong', label: '危险 · 可能失去同伴', outcome: '快速获取钥匙，但NPC可能消失' },
+      { id: 'C', text: '寻找无需牺牲的方法', type: 'correct', label: '隐藏 · 完美结局', outcome: '需要极高信任度才能成功' }
+    ],
+    beOnB: true,
+    beId: 'BE_ALONE',
+    beName: '孤身一人',
+    beDesc: '你选择了激进的路线。\n\n钥匙一把把收集到手，但镇上的人一个个消失了。\n最后，只剩下你和永恒的循环。\n雾隐镇成了你一个人的囚笼。',
+    saveNodeId: 'NODE_DECISION_B'
+  }
+};
+
+function shouldTriggerDecision(decisionId) {
+  const dp = DECISION_POINTS[decisionId];
+  if (!dp) return false;
+  if (state.decisions[decisionId]?.triggered) return false;
+  if (state.loop < dp.minLoop) return false;
+  if (state.knowledge.length < dp.minClues) return false;
+  if (state.newCluesThisLoop < 2) return false; // 本轮至少新增2条线索
+  return true;
+}
+
+function triggerDecision(decisionId) {
+  const dp = DECISION_POINTS[decisionId];
+  if (!dp) return;
+
+  state.pendingDecision = decisionId;
+  state.decisions[decisionId] = { triggered: true, choice: null };
+
+  // 创建存档节点
+  if (dp.saveNodeId) {
+    createSaveNode(dp.saveNodeId);
+  }
+
+  // 显示决策面板
+  $('decision-title').textContent = '⚡ ' + dp.title;
+  $('decision-subtitle').textContent = dp.subtitle;
+  $('decision-desc').innerHTML = dp.description.replace(/\n/g, '<br>');
+
+  $('decision-choices').innerHTML = dp.options.map((opt, idx) => {
+    const typeClass = opt.type === 'correct' ? 'correct' : (opt.type === 'wrong' ? 'wrong' : '');
+    return `<button class="decision-choice-btn ${typeClass}" onclick="handleDecisionChoice('${decisionId}', '${opt.id}')">
+      <span style="color:var(--text-dim);font-size:11px;">${opt.label}</span><br>${opt.text}
+      <br><span style="color:var(--text-dim);font-size:10px;">→ ${opt.outcome}</span>
+    </button>`;
+  }).join('');
+
+  $('decision-overlay').classList.add('active');
+}
+
+function handleDecisionChoice(decisionId, choiceId) {
+  const dp = DECISION_POINTS[decisionId];
+  if (!dp) return;
+  const opt = dp.options.find(o => o.id === choiceId);
+  if (!opt) return;
+
+  state.decisions[decisionId].choice = choiceId;
+  $('decision-overlay').classList.remove('active');
+  state.pendingDecision = null;
+
+  // 判断是否需要 BE
+  if (opt.type === 'wrong' && dp.beId) {
+    // 延迟显示 BE
+    setTimeout(() => {
+      showBadEnding(dp.beId, dp.beName, dp.beDesc, dp.saveNodeId);
+    }, 500);
+    return;
+  }
+
+  // 正确/中性选择：推进主线
+  if (opt.type === 'correct') {
+    showNotification('✅ 正确的选择！故事继续推进...');
+    // 快进循环并解锁新事件
+    applyDecisionReward(decisionId, choiceId);
+  } else if (opt.type === 'neutral') {
+    showNotification('⏳ 你选择了中间路线...需要更多调查');
+  }
+
+  // 检查阶段推进
+  updatePhaseIndicator();
+  updateQuestDisplay();
+}
+
+function applyDecisionReward(decisionId, choiceId) {
+  // 决策α选A：解锁苏晚晴钥匙
+  if (decisionId === 'alpha' && choiceId === 'A') {
+    if (!state.triggeredEvents.includes('su_key_obtained')) {
+      state.triggeredEvents.push('su_key_obtained');
+      addKnowledge('获得了苏晚晴的"水"之钥匙碎片');
+    }
+  }
+  // 决策α选B：解锁陈教授公式
+  if (decisionId === 'alpha' && choiceId === 'B') {
+    if (!state.triggeredEvents.includes('chen_formula_obtained')) {
+      state.triggeredEvents.push('chen_formula_obtained');
+      addKnowledge('获得了陈教授的完整锚点公式');
+    }
+  }
+  // 决策β选A：全员存活确认
+  if (decisionId === 'beta' && choiceId === 'A') {
+    if (!state.triggeredEvents.includes('all_npc_safe')) {
+      state.triggeredEvents.push('all_npc_safe');
+      addKnowledge('确认了保护所有人的决心——选择了更慢但更安全的路线');
+    }
+  }
+  // 强制检查阶段
+  checkPhaseTransition();
+}
+
+// ==================== 存档节点 & 回溯系统 ====================
+function createSaveNode(nodeId) {
+  const snapshot = {
+    phase: state.phase,
+    loop: state.loop,
+    dayIndex: state.dayIndex,
+    timeIndex: state.timeIndex,
+    location: state.location,
+    knowledge: [...state.knowledge],
+    truthProgress: state.truthProgress,
+    triggeredEvents: [...state.triggeredEvents],
+    decisions: JSON.parse(JSON.stringify(state.decisions)),
+    npcTalkedThisLoop: { ...state.npcTalkedThisLoop },
+    newCluesThisLoop: state.newCluesThisLoop,
+    mainQuest: JSON.parse(JSON.stringify(state.mainQuest)),
+    checkpoints: { ...state.checkpoints },
+    createdAt: new Date().toISOString()
+  };
+
+  state.saveNodes[nodeId] = snapshot;
+  state.lastSaveNode = nodeId;
+
+  console.log(`💾 存档节点创建: ${nodeId} (循环#${state.loop}, ${state.knowledge.length}线索)`);
+}
+
+function loadSaveNode(nodeId) {
+  const snapshot = nodeId ? state.saveNodes[nodeId] : state.saveNodes[state.lastSaveNode];
+  if (!snapshot) {
+    console.warn('存档节点不存在:', nodeId || state.lastSaveNode);
+    return false;
+  }
+
+  // 恢复状态
+  state.phase = snapshot.phase;
+  state.loop = snapshot.loop;
+  state.dayIndex = snapshot.dayIndex;
+  state.timeIndex = snapshot.timeIndex;
+  state.location = snapshot.location;
+  state.knowledge = [...snapshot.knowledge];
+  state.truthProgress = snapshot.truthProgress;
+  state.triggeredEvents = [...snapshot.triggeredEvents];
+  state.decisions = JSON.parse(JSON.stringify(snapshot.decisions));
+  state.npcTalkedThisLoop = { ...snapshot.npcTalkedThisLoop };
+  state.newCluesThisLoop = snapshot.newCluesThisLoop || 0;
+  state.mainQuest = JSON.parse(JSON.stringify(snapshot.mainQuest));
+  state.checkpoints = { ...snapshot.checkpoints };
+  state.lastSaveNode = nodeId;
+
+  // 清理运行时
+  state.inDialogue = false;
+  state.currentNPC = null;
+  state.currentDialogueData = null;
+  state.pendingDecision = null;
+  state.dialogueHistoryLog = [];
+  state.sessionMessages = [];
+  state.sessionCoveredTopics = [];
+  state.sessionTurnCount = 0;
+
+  console.log(`📂 加载存档: ${nodeId} → 循环#${state.loop}, 阶段:${state.phase}`);
+  return true;
+}
+
+function backtrackToNode(nodeId) {
+  const targetNode = nodeId || state.lastSaveNode;
+
+  // 关闭BE面板
+  $('be-overlay').classList.remove('active');
+
+  // 加载存档
+  const success = loadSaveNode(targetNode);
+
+  if (!success) {
+    // 回退到默认
+    loadSaveNode('NODE_PROLOGUE');
+  }
+
+  // 重置UI
+  dialogueOverlay.classList.remove('active');
+  $('loop-reset').classList.remove('active');
+  $('decision-overlay').classList.remove('active');
+  state.inDialogue = false;
+  state.currentNPC = null;
+  state.currentDialogueData = null;
+
+  // 清理输入框
+  const input = $('dialogue-text-input');
+  const inputBar = $('dialogue-input-bar');
+  if (input) { input.value = ''; input.disabled = false; }
+  if (inputBar) inputBar.classList.add('hidden');
+
+  updateTopBar();
+  updateLocationView();
+  updateKnowledgePanel();
+  updatePhaseIndicator();
+  updateQuestDisplay();
+
+  showNotification(`⏪ 已回退至存档节点 · 循环#${state.loop}`);
+}
+
+// ==================== Bad Ending 系统 ====================
+function showBadEnding(beId, name, desc, fromNodeId) {
+  $('be-name').textContent = name;
+  $('be-desc').innerHTML = desc.replace(/\n/g, '<br>');
+  $('be-overlay').classList.add('active');
+  
+  // 设置回溯按钮的目标节点
+  const backtrackBtn = $('be-backtrack-btn');
+  backtrackBtn.onclick = () => {
+    backtrackToNode(fromNodeId);
+  };
+}
+
+// ==================== 修改 triggerLoopReset 集成阶段/决策 ====================
+const _originalTriggerLoopReset = triggerLoopReset;
+triggerLoopReset = function() {
+  state.inDialogue = true;
+  $('loop-reset').classList.add('active');
+  $('reset-num').textContent = state.loop + 1;
+
+  // 保存本轮线索计数（在重置前）
+  const cluesThisRound = state.newCluesThisLoop;
+
+  setTimeout(() => {
+    // 重置世界状态
+    state.dayIndex = 0;
+    state.timeIndex = 0;
+    state.loop++;
+    state.npcTalkedThisLoop = {};
+    state.newCluesThisLoop = 0;
+
+    // Phase 3 起解锁阿九可见性
+    if ((state.phase === 'phase3' || state.phase === 'phase4' || state.phase === 'phase5') && !state.triggeredEvents.includes('ajiu_visible')) {
+      state.triggeredEvents.push('ajiu_visible');
+      state.checkpoints.ajiu_visible = true;
+    }
+
+    $('loop-reset').classList.remove('active');
+    state.inDialogue = false;
+    state.location = 'inn';
+
+    // --- 阶段推进检查 ---
+    const phaseChanged = checkPhaseTransition();
+
+    // --- 决策点检查 ---
+    let decisionTriggered = false;
+    if (!phaseChanged) {
+      // 检查决策α
+      if (shouldTriggerDecision('alpha')) {
+        decisionTriggered = true;
+        triggerDecision('alpha');
+      }
+      // 检查决策β
+      else if (shouldTriggerDecision('beta')) {
+        decisionTriggered = true;
+        triggerDecision('beta');
+      }
+    }
+
+    updateTopBar();
+    updateLocationView();
+    updateKnowledgePanel();
+    updatePhaseIndicator();
+    updateQuestDisplay();
+
+    if (decisionTriggered) {
+      showNotification(`⚡ 关键线索汇聚……你需要做出选择`);
+    } else {
+      showNotification(`⏳ 第 ${state.loop} 次循环开始。你的记忆依然存在。`);
+    }
+  }, 1800);
+};
+
+// ==================== 启动游戏 ====================
+$('start-btn').addEventListener('click', () => {
+  startPrologue();
+});
+
+// 初始化
+initParticles();
+
+// 窗口大小变化时重设粒子
+window.addEventListener('resize', () => {
+  const canvas = $('particles');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+
+console.log('🔄 七日重生 Demo v3.0 已就绪');
+console.log('📍 雾隐镇 — 序章开始');
+console.log('🎯 主线：找到程远舟的下落');
+console.log('⚡ 阶段系统：序章→Phase 1~5');
+console.log('🎲 决策分支：α(信任谁) β(代价抉择)');
+console.log('💾 存档节点：自动创建 + BE回溯');
+console.log('🤖 AI模式：点击顶栏"AI驱动"按钮切换，需先配置DeepSeek API密钥');
+console.log('⚙️ API设置：点击顶栏齿轮图标');
+</script>
+</body>
+</html>
