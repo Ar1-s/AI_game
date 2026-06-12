@@ -352,6 +352,20 @@ body {
   content: '|'; animation: blink 1s step-end infinite;
 }
 
+/* ===== 关键词高亮 ===== */
+.hl {
+  color: #f0d060;
+  font-weight: bold;
+  text-shadow: 0 0 8px rgba(240,208,96,0.35);
+  animation: hlGlow 2s ease-in-out infinite;
+  padding: 0 1px;
+}
+
+@keyframes hlGlow {
+  0%, 100% { text-shadow: 0 0 6px rgba(240,208,96,0.25); }
+  50% { text-shadow: 0 0 14px rgba(240,208,96,0.55), 0 0 24px rgba(200,160,80,0.2); }
+}
+
 @keyframes blink { 50% { opacity: 0; } }
 
 #dialogue-choices {
@@ -846,6 +860,7 @@ body {
   <div class="title-sub">M I S T - H I D D E N  T O W N</div>
   <div class="title-line"></div>
   <button class="title-btn" id="start-btn">进 入 雾 隐 镇</button>
+  <button class="title-btn" id="skip-btn" style="font-size:12px;padding:8px 24px;margin-top:12px;border-color:var(--border);color:var(--text-dim);">⚡ 跳过序章 (调试)</button>
 </div>
 
 <!-- 游戏主界面 -->
@@ -1115,7 +1130,7 @@ const SU_DIALOGUES = {
   mid: [
     {
       trigger: { min_loop: 3, max_loop: 5, day: null },
-      text: '林先生，您有没有觉得……最近天气很奇怪？每天都像是重复的。',
+      text: '林先生，您有没有觉得……最近**天气**很奇怪？每天都像是**重复**的。',
       mood: '试探（压低声音）',
       clue: 'su_testing',
       knowledge: '苏晚晴在试探我是否注意到了循环',
@@ -1125,7 +1140,7 @@ const SU_DIALOGUES = {
       ]
     },
     {
-      id: 'mid_confirm', text: '……原来您也感觉到了。我就知道，我就知道不是我的错觉！（她激动地按住你的手，然后迅速松开，环顾四周）对不起，我失态了。今晚……请来古井广场，我有话对您说。',
+      id: 'mid_confirm', text: '……原来您也感觉到了。我就知道，我就知道不是我的错觉！（她激动地按住你的手，然后迅速松开，环顾四周）对不起，我失态了。今晚……请来**古井广场**，我有话对您说。',
       mood: '激动→克制', clue: 'su_awakened', knowledge: '苏晚晴也是觉醒者！她约我今晚在古井广场见面',
       choices: [
         { text: '好，今晚我一定去。', next: null, close: true, event: 'meet_su_at_square' }
@@ -1197,7 +1212,7 @@ const CHEN_DIALOGUES = {
       ]
     },
     {
-      id: 'chen_formula_explain', text: '这是一个「时间锚点」方程。意味着在循环中存在几个固定的「锚点」——它们不受重置影响。古井是第一个锚点，那三行公式是第二个……理论上，应该有七个锚点，对应着修复时序之枢所需的七把钥匙。',
+      id: 'chen_formula_explain', text: '这是一个「**时间锚点**」方程。意味着在循环中存在几个固定的「锚点」——它们不受重置影响。**古井**是第一个锚点，那三行公式是第二个……理论上，应该有**七个锚点**，对应着修复**时序之枢**所需的**七把钥匙**。',
       mood: '专注',
       clue: 'seven_anchors',
       knowledge: '存在7个不受循环影响的「时间锚点」，对应7把钥匙。古井和公式各是一个。',
@@ -1302,7 +1317,7 @@ const ZHAO_DIALOGUES = {
       ]
     },
     {
-      id: 'zhao_well', text: '我爹临死前告诉我——那不是井，是一道门。门后面是一座祭祀时间的庙。但他没说完就走了。我只知道，如果要打开那道门，需要七件东西……我爹留了一件给我，在茶馆的地下室。等时候到了，你来拿。',
+      id: 'zhao_well', text: '我爹临死前告诉我——那不是井，是一道**门**。门后面是一座**祭祀时间的庙**。但他没说完就走了。我只知道，如果要打开那道门，需要**七件东西**……我爹留了一件给我，在**茶馆的地下室**。等时候到了，你来拿。',
       mood: '凝重',
       clue: 'zhao_key',
       knowledge: '古井是一道门，通往时间祭坛。赵老的父亲留下了一把钥匙，藏在茶馆地下室',
@@ -1341,7 +1356,7 @@ const AJIU_DIALOGUES = {
       ]
     },
     {
-      id: 'ajiu_seven', text: '对。你是最后一把——「记忆」。之前的六把分别是：尘、水、火、风、光、音。苏晚晴拿到了「水」，陈教授拿到了「光」，赵老藏了「尘」，周警官无意中拿着「风」……剩下的，在祭坛深处。',
+      id: 'ajiu_seven', text: '对。你是最后一把——「**记忆**」。之前的六把分别是：**尘、水、火、风、光、音**。苏晚晴拿到了「**水**」，陈教授拿到了「**光**」，赵老藏了「**尘**」，周警官无意中拿着「**风**」……剩下的，在祭坛深处。',
       mood: '透露真相',
       clue: 'seven_keys_map',
       knowledge: '七把钥匙：尘(赵老)、水(苏晚晴)、光(陈教授)、风(周警官)、火、音、记忆(玩家)',
@@ -1641,7 +1656,7 @@ function investigateAction() {
   const investigationResults = {
     inn: { text: '你在旅馆四处查看。在二楼走廊的角落里，发现了一张褪色的照片——1943年，一群人在古井前的合影。背面写着："时序之心，七钥归一。"', knowledge: '在旅馆发现了1943年的合影照片，背面写着"时序之心，七钥归一"', clue: 'photo_1943' },
     study: { text: '你仔细查看黑板上的公式。右下角那三行确实和其他部分不同——墨水微微发光。陈教授在旁边用小字标注："不被重置的坐标 → 锚点理论成立"。', knowledge: '陈教授黑板上不被重置的公式，证实了"时间锚点"理论', clue: 'anchor_formula' },
-    square: { text: '你靠近古井，伸手触摸青石板。石头冰凉，纹路在指尖下似乎微微颤动。你注意到石板的缝隙中有微弱的蓝色光芒渗出——尤其是在接近午夜的时候会更亮。', knowledge: '古井青石板下有蓝色光芒，尤其在接近午夜时更亮——与循环重置有关', clue: 'well_blue_light' },
+    square: { text: '你靠近古井，伸手触摸青石板。石头冰凉，纹路在指尖下似乎微微颤动。你注意到石板的缝隙中有微弱的**蓝色光芒**渗出——尤其是在接近**午夜**的时候会更亮。', knowledge: '古井青石板下有蓝色光芒，尤其在接近午夜时更亮——与循环重置有关', clue: 'well_blue_light' },
     office: { text: '你在档案室翻阅档案。找到一份1943年的登记记录："佐藤健一，日本物理学家，获准在此进行科学考察。"记录在同年9月被涂黑，旁边用红笔写着"终止"两个字。', knowledge: '档案中确认了佐藤健一1943年的存在，他的考察记录被强行终止', clue: 'sato_record' },
     teahouse: { text: '在茶馆的角落里，你发现了一面挂满老照片的墙。其中一张是赵老年轻时和一个中年男人的合影——那人的眉眼间有几分和阿九相似。', knowledge: '赵老年轻时和一个与阿九相似的人合影——阿九的外貌可能基于某个真实存在的人', clue: 'zhao_photo' },
     school: {
@@ -1779,18 +1794,21 @@ function showDialogueOverlay(name, avatar, mood, text, choices) {
   dialogueOverlay.classList.add('active');
   state.inDialogue = true;
 
+  const plainText = text.replace(/\*\*(.+?)\*\*/g, '$1');
+  const highlightedHTML = parseHighlights(text);
+
   // 打字机效果
   let i = 0;
   const speed = 35;
   function typeChar() {
-    if (i < text.length) {
-      $('dlg-text').textContent = text.substring(0, i + 1);
+    if (i < plainText.length) {
+      $('dlg-text').textContent = plainText.substring(0, i + 1);
       $('dlg-text').innerHTML += '<span class="cursor"></span>';
       i++;
       setTimeout(typeChar, speed);
     } else {
-      // 打字完成，显示选项
-      $('dlg-text').textContent = text;
+      // 打字完成 → 替换为高亮版本
+      $('dlg-text').innerHTML = highlightedHTML;
       renderChoices(choices);
     }
   }
@@ -1969,8 +1987,13 @@ function triggerLoopReset() {
 
 // ==================== 键盘控制 ====================
 document.addEventListener('keydown', (e) => {
-  // 序章中：Enter/Space/任意键跳过
+  // 序章中：Enter/Space 推进，Esc 直接跳完全部序章
   if ($('prologue-overlay').classList.contains('active')) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      skipPrologue();
+      return;
+    }
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       const cont = $('prologue-continue');
@@ -2360,8 +2383,20 @@ async function callDeepSeek(systemPrompt, userMessage, npcId) {
 
 function buildAIChoicesInstruction() {
   return `
-═══ 最后且最重要的指令：必须生成玩家选项 ═══
+═══ 最重要的两项指令：高亮关键词 + 生成玩家选项 ═══
 
+## ❶ 关键词高亮（正文中）
+在NPC的回复正文中，用 **双星号** 包裹【游戏推关关键信息】——
+包括但不限于：重要人名、地名、物品名、时间线索、新发现的秘密。
+每段回复高亮 1~4 个关键短语即可，不要过度使用。
+
+✅ 正确用法：
+"**古井**每到**周日午夜**就会发出**蓝光**，那道光来自井底的**时序之枢**。"
+
+❌ 错误用法（不要高亮普通描述）：
+"我**觉得**今天**天气**还**不错**。"  ← 这些不是关键信息
+
+## ❷ 玩家选项（META块末尾）
 CRITICAL: 你的回复末尾必须包含一个 META 块，格式如下：
 
 {META: mood="当前情绪", clue="本次透露的线索(无则写无)", knowledge="玩家获得的知识(无则写无)", choices="选项A|选项B"}
@@ -2546,24 +2581,40 @@ function processAIResult(result) {
   }
 }
 
+/**
+ * 将 AI 文本中的 **关键词** 转为高亮 HTML
+ */
+function parseHighlights(text) {
+  if (!text) return text;
+  // 保护 META 块不参与高亮
+  const parts = text.split(/(\{[^}]*META:[^}]*\})/gs);
+  return parts.map(part => {
+    if (/META:/.test(part)) return part;
+    return part.replace(/\*\*(.+?)\*\*/g, '<span class="hl">$1</span>');
+  }).join('');
+}
+
 function showAIDialogueResult(npc, result) {
   $('dlg-avatar').textContent = npc.avatar;
   $('dlg-name').textContent = npc.name;
   $('dlg-mood').textContent = result.mood ? `· ${result.mood}` : '';
 
-  const text = result.text || '……';
+  const rawText = result.text || '……';
+  const plainText = rawText.replace(/\*\*(.+?)\*\*/g, '$1'); // 打字期间去标记
+  const highlightedHTML = parseHighlights(rawText);           // 打完后的高亮版
 
-  // 打字机效果
+  // 打字机效果：先用纯文本，打完替换为高亮 HTML
   let i = 0;
   const speed = 28;
   function typeChar() {
-    if (i < text.length) {
-      $('dlg-text').textContent = text.substring(0, i + 1);
+    if (i < plainText.length) {
+      $('dlg-text').textContent = plainText.substring(0, i + 1);
       $('dlg-text').innerHTML += '<span class="cursor"></span>';
       i++;
       setTimeout(typeChar, speed);
     } else {
-      $('dlg-text').textContent = text;
+      // 打字完成 → 替换为高亮版本
+      $('dlg-text').innerHTML = highlightedHTML;
       renderAIChoices(result.choices, npc);
     }
   }
@@ -3031,6 +3082,14 @@ function playPrologueScene() {
   }, scene.delay + scene.keep);
 }
 
+function skipPrologue() {
+  // 清理定时器、移除激活状态
+  if (prologueTimer) clearTimeout(prologueTimer);
+  $('prologue-overlay').classList.remove('active');
+  $('prologue-continue').classList.remove('visible');
+  finishPrologue();
+}
+
 function finishPrologue() {
   $('prologue-overlay').classList.remove('active');
   
@@ -3467,6 +3526,10 @@ triggerLoopReset = function() {
 // ==================== 启动游戏 ====================
 $('start-btn').addEventListener('click', () => {
   startPrologue();
+});
+
+$('skip-btn').addEventListener('click', () => {
+  skipPrologue();
 });
 
 // 初始化
